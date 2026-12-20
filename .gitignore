@@ -1,0 +1,40 @@
+# Lista blanca: solo NUESTRO trabajo. Nada del juego (ISO, EBOOT, DLC, código descompilado re_*.c),
+# ni canciones/audio, ni modelos, Python, descargas de la tarjeta gráfica o capturas del laboratorio.
+/*
+!/.gitignore
+!/README.md
+!/DISEÑO.md
+!/plugin/
+!/tools/
+!/lab/
+!/docs/
+/docs/*
+!/docs/img/
+
+# plugin rbcustoms: el código y el .prx que se entrega
+/plugin/*.o
+/plugin/*.elf
+
+# herramientas: solo el código
+/tools/venv-ai/
+/tools/gpu/
+/tools/modelos/
+/tools/modelos_sep/
+/tools/plantilla/
+/tools/atracdenc/
+/tools/proyectos/
+/tools/gpu_comprobada.json
+/tools/ajustes.json
+/tools/*.at3
+/tools/*.log
+__pycache__/
+
+# laboratorio: solo los scripts de prueba (las PPSSPP, partidas y capturas se quedan fuera)
+/lab/**
+!/lab/*/
+!/lab/*/*.py
+!/lab/*/*.md
+/lab/ppsspp/
+/lab/mp/desctest_antes_menu.py
+
+!/.gitattributes

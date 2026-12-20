@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor RBU</title>
+<style>
+:root{
+  --bg:#0f121a; --panel:#171b28; --panel2:#1e2333; --line:#2a3044; --fg:#e6e8f0; --muted:#8e95ad; --accent:#3d6be0;
+  --red:#e5484d; --yellow:#f2c230; --green:#3fb950; --blue:#3b82f6; --ok:#2fa24a; --warn:#e0a030; --bad:#e5484d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,"Segoe UI",sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:var(--fg)}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:#4a5372}
+button.on{background:var(--accent);border-color:var(--accent)}
+button.prim{background:var(--accent);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+input.txt{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+input.txt:focus{outline:none;border-color:var(--accent)}
+#top{height:52px;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+#top button,#top select,#dirty{white-space:nowrap}
+#top .tit{font-weight:700;font-size:15px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+#top .grp{display:flex;gap:4px;align-items:center}
+#top .sp{flex:1}
+#dirty{color:var(--warn);font-weight:600;display:none}
+#main{position:absolute;top:52px;bottom:0;left:0;right:0;display:flex}
+#stage{flex:1;position:relative;min-width:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#side{width:330px;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:12px 14px}
+#side h3{margin:14px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#side h3:first-child{margin-top:0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:2px 8px}
+.kv span:nth-child(odd){color:var(--muted)}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.small{font-size:12px;color:var(--muted)}
+#informe{font-size:12px;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;max-height:260px;overflow:auto}
+#informe .a{color:var(--warn)} #informe .e{color:var(--bad)} #informe .o{color:var(--ok)}
+.keys{font-size:12px;color:#cfd3e2;columns:1}
+.keys b{display:inline-block;min-width:92px;color:var(--fg);font-weight:600}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none}
+#pick{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:var(--bg)}
+#pick .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:420px;max-height:80vh;overflow:auto}
+#pick .song{display:block;width:100%;text-align:left;margin:6px 0;padding:10px}
+#loading{position:absolute;right:14px;bottom:14px;display:none;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--muted)}
+input[type=range]{width:120px;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="tit" id="tit">Editor RBU</div>
+  <div class="grp" id="instr"></div>
+  <select id="nivel" title="Dificultad">
+    <option value="3">Experto</option><option value="2">Difícil</option><option value="1">Medio</option><option value="0">Fácil</option>
+  </select>
+  <select id="rejilla" title="Rejilla (a qué se ajustan las notas)">
+    <option value="480">Rejilla 1/4</option><option value="240">Rejilla 1/8</option><option value="160">Rejilla 1/12</option>
+    <option value="120" selected>Rejilla 1/16</option><option value="80">Rejilla 1/24</option><option value="60">Rejilla 1/32</option>
+  </select>
+  <select id="vel" title="Velocidad de reproducción (cambia también el tono)">
+    <option value="1">Vel. 100%</option><option value="0.75">Vel. 75%</option><option value="0.5">Vel. 50%</option>
+  </select>
+  <button id="play" class="prim" title="Espacio">▶</button>
+  <button id="rapidoBtn" title="Modo rápido: suena la canción y tocas con E R I O (tecla G)">Rápido (G)</button>
+  <button id="ondaBtn" title="Superponer la onda del audio sobre los carriles (tecla Q)">Onda (Q)</button>
+  <label class="grp" title="Volumen general de la página (M = silenciar)"><span id="volIco" style="cursor:pointer;width:20px;text-align:center">🔊</span>
+    <input type="range" id="volG" min="0" max="1" step="0.01" value="0.7" style="width:110px"><span id="volTxt" class="small" style="width:34px">70%</span></label>
+  <div class="sp"></div>
+  <span id="dirty">● sin guardar</span>
+  <button id="undo" title="Ctrl+Z">Deshacer</button>
+  <button id="redo" title="Ctrl+Y">Rehacer</button>
+  <button id="save" class="prim" title="Ctrl+S">Guardar y compilar</button>
+</div>
+<div id="main">
+  <div id="stage"><canvas id="cv"></canvas><div id="loading">Cargando audio… (ya puedes editar)</div></div>
+  <div id="side">
+    <h3>Canción</h3>
+    <div class="row"><label class="small" style="width:52px" for="eTitulo">Título</label><input id="eTitulo" class="txt" maxlength="60" spellcheck="false"></div>
+    <div class="row"><label class="small" style="width:52px" for="eArtista">Artista</label><input id="eArtista" class="txt" maxlength="60" spellcheck="false"></div>
+    <div id="nombreInfo" class="small">Es lo que sale en la lista del juego. Se aplica al guardar.</div>
+
+    <h3>Selección</h3>
+    <div id="selinfo" class="small">Nada seleccionado. Ctrl + clic en las notas que quieras (o Ctrl + arrastrar un recuadro); arrastra en la columna del audio para elegir un tramo.</div>
+
+    <h3>Tramo</h3>
+    <div id="tramoinfo" class="small">Sin tramo: las herramientas actúan sobre las notas seleccionadas.</div>
+    <div class="row"><span class="small" style="width:100%">Simplificar <span id="simpAmbito">la pista entera</span> (respeta los tiempos fuertes y los golpes que más suenan):</span>
+      <button data-simp="0" title="Solo rompe las rachas muy largas de notas muy seguidas (más de 8)">Muy suave</button>
+      <button data-simp="1" title="Rachas rápidas de 5 notas como mucho; un poco menos de densidad">Suave</button>
+      <button data-simp="2" title="Rachas rápidas de 3 notas como mucho; acordes de 3 como mucho">Moderado</button>
+      <button data-simp="3" title="Ninguna nota a menos de 120 ms de otra; acordes de 2 como mucho">Alto</button>
+      <button data-simp="4" title="Notas separadas al menos 200 ms, sin acordes, sin notas largas cortas">Extremo</button>
+      <button id="limpio" title="Quita solo lo que supera el máximo oficial de notas por segundo (las zonas rojas)">Hasta el máximo oficial</button>
+      <span id="simpInfo" class="small" style="width:100%"></span></div>
+    <div class="row"><span class="small" style="width:100%">Notas largas:</span>
+      <button id="colas0" title="Todas las notas largas pasan a normales">Quitar todas</button>
+      <button id="colasCortas" title="Las de menos de un tiempo pasan a normales">Quitar cortas (&lt; 1 tiempo)</button>
+      <button id="colasMas" title="Alargar una división de la rejilla (también tecla +)">+ rejilla</button>
+      <button id="colasMenos" title="Acortar una división de la rejilla (también tecla −)">− rejilla</button></div>
+    <div class="row"><span class="small" style="width:100%">Rachas en una sola mano: rojo/amarillo (izquierda) o verde/azul (derecha), marcadas en naranja:</span>
+      <select id="izqGap" title="Qué cuenta como rápido: notas más juntas que esto">
+        <option value="150">más juntas que 150 ms</option><option value="200" selected>más juntas que 200 ms</option>
+        <option value="250">más juntas que 250 ms</option><option value="0">todas las del tramo</option></select>
+      <button id="izqDer" title="En las rachas rápidas de una sola mano (3 notas o más): rojo→amarillo y amarillo→verde; azul→verde y verde→amarillo. Con notas seleccionadas, mueve esas hacia el centro">Repartir entre las dos manos</button></div>
+    <div class="row"><span class="small" style="width:100%"><b>Generar con el modelo</b> (aprendido de las 98 canciones oficiales: escucha la pista y la escribe como Harmonix, para esta dificultad; en <span id="genAmbito">la pista entera</span>; sustituye lo que haya):</span>
+      <button id="iaGenerar" class="prim">Generar con el modelo</button>
+      <span id="genInfo" class="small" style="width:100%"></span></div>
+    <div class="row"><span class="small" style="width:100%"><b>Copiar y pegar</b> (estribillos y riffs que se repiten): copia el tramo o las notas seleccionadas. Al pegar, lo copiado sigue al ratón en verde (su primera nota, ajustada a la rejilla) y se pega donde hagas clic, sustituyendo lo que haya ahí. Esc cancela.</span>
+      <button id="copiar" title="Ctrl+C">Copiar</button><button id="pegar" title="Ctrl+V">Pegar aquí</button>
+      <label class="small"><input type="checkbox" id="copia4"> las 4 dificultades</label>
+      <span id="copiaInfo" class="small" style="width:100%">Portapapeles vacío.</span></div>
+    <div class="row"><button id="borrarTramo">Borrar notas</button><button id="selTramo">Seleccionar notas</button><button id="quitarTramo">Quitar tramo</button></div>
+    <div class="row"><span class="small" style="width:100%"><b>Solos</b> de esta pista, en las 4 dificultades (como mucho 3; el juego da un porcentaje al terminar cada uno):</span>
+      <button id="marcarSolo" title="Marca el tramo como solo de este instrumento en Fácil, Medio, Difícil y Experto">Marcar tramo como solo</button>
+      <button id="quitarSolo" title="Quita los solos de este instrumento que toquen el tramo (o, sin tramo, el que está bajo el cursor de reproducción)">Quitar solo</button>
+      <span id="soloInfo" class="small" style="width:100%"></span></div>
+
+    <h3>Dificultades</h3>
+    <div class="row"><button id="derivar" title="Rehace Fácil, Medio y Difícil a partir del Experto, en los 4 instrumentos">Regenerar Difícil/Medio/Fácil desde Experto</button></div>
+    <div class="small">Úsalo cuando termines el Experto. Las canciones de Harmonix traen dificultades hechas a mano: mejor no regenerarlas.</div>
+
+    <h3>Modo rápido</h3>
+    <div class="small">Actívalo (G), pulsa Espacio y toca con <b>E R I O</b> (rojo, amarillo, verde, azul). Mantener = nota larga;
+      varias a la vez = acorde. Las notas se ajustan a la rejilla elegida arriba. Cada toma (de Espacio a Espacio) se deshace entera con Ctrl+Z.</div>
+    <div class="row"><label><input type="checkbox" id="rReemplazar"> Sustituir las notas del trozo que suena (regrabar)</label></div>
+
+    <h3>Mezcla y vista</h3>
+    <div class="row"><span style="width:90px" title="Dónde está la línea roja (el momento que suena): más arriba ves más de lo que ya ha pasado; más abajo, más de lo que viene">Línea roja</span><input type="range" id="lineaPos" min="0.15" max="0.92" step="0.01" value="0.5"><button id="lineaMedio" title="Volver a ponerla en medio">En medio</button></div>
+    <div class="row"><span style="width:90px">Instrumento</span><input type="range" id="volI" min="0" max="1.5" step="0.05" value="1"></div>
+    <div class="row"><span style="width:90px">Resto</span><input type="range" id="volR" min="0" max="1.5" step="0.05" value="0.5"></div>
+    <div class="row"><label><input type="checkbox" id="clic"> Clic en cada nota</label></div>
+    <div class="row"><span style="width:90px" title="Si al reproducir oyes los golpes DESPUÉS de que las notas pasen la línea (o en el modo rápido las notas te quedan tarde), súbelo">Sincronía</span>
+      <input type="range" id="rAjuste" min="-300" max="300" step="5" value="0"><span id="rAjusteTxt" class="small" style="width:56px">0 ms</span></div>
+    <div class="small">Solo afecta a cómo lo ves y oyes en el editor (y al modo rápido), no a la canción.</div>
+
+    <h3>Último guardado</h3>
+    <div id="informe" class="small">Todavía no se ha guardado en esta sesión.</div>
+
+    <h3>Controles</h3>
+    <div class="keys">
+      <div><b>Clic</b>añadir nota (en un acorde, suma carril)</div>
+      <div><b>Clic + arrastrar ↑</b>añadir nota larga</div>
+      <div><b>Clic derecho</b>borrar nota</div>
+      <div><b>Arrastrar nota</b>mover (tiempo y carril)</div>
+      <div><b>Arrastrar cola</b>alargar / acortar</div>
+      <div><b>Ctrl + clic</b>añadir / quitar nota de la selección</div>
+      <div><b>Ctrl + arrastrar</b>seleccionar con recuadro (suma)</div>
+      <div><b>Columna audio</b>clic: ir ahí · arrastrar: tramo</div>
+      <div><b>Espacio</b>reproducir / pausa</div>
+      <div><b>M</b>silenciar / quitar silencio</div>
+      <div><b>Q</b>onda del audio encima de los carriles</div>
+      <div><b>G</b>modo rápido (tocar con E R I O)</div>
+      <div><b>Botón central + arrastrar</b>mover la partitura (agarrar y soltar)</div>
+      <div><b>Rueda</b>desplazar · <b style="min-width:0">Ctrl+rueda</b> zoom</div>
+      <div><b>↑ ↓</b>mover selección una rejilla</div>
+      <div><b>← →</b>mover selección de carril</div>
+      <div><b>1 2 3 4</b>poner la selección en ese carril</div>
+      <div><b>+ −</b>alargar / acortar nota larga</div>
+      <div><b>Supr</b>borrar selección</div>
+      <div><b>Ctrl+A</b>seleccionar todo (o el tramo)</div>
+      <div><b>Ctrl+C / Ctrl+V</b>copiar / pegar (clic donde quieras; Esc cancela)</div>
+      <div><b>Ctrl+Z / Ctrl+Y</b>deshacer / rehacer</div>
+      <div><b>Ctrl+S</b>guardar y compilar</div>
+      <div><b>Esc</b>quitar selección y tramo</div>
+    </div>
+  </div>
+</div>
+<div id="pick"><div class="box"><h2 style="margin-top:0">Elige una canción</h2><div id="songs" class="small">Cargando…</div>
+  <p class="small">Arriba, las canciones ya importadas. Para añadir más, deja la carpeta de la canción en <b>customs&#92;Canciones</b>: aparece aquí con un botón para importarla.</p></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+// ------------------------------------------------------------------------------------------ constantes
+const INSTR = [["guitar","Guitarra"],["bass","Bajo"],["drums","Batería"],["vocals","Voz"]];
+const NOMBRE = {drums:"batería",bass:"bajo",guitar:"guitarra",vocals:"voz",fill:"resto"};
+const LANES = [1,2,4,8];
+const LANE_NAME = ["Rojo","Amarillo","Verde","Azul"];
+const COL = ["#e5484d","#f2c230","#3fb950","#3b82f6"];
+const NIV = ["Fácil","Medio","Difícil","Experto"];
+const SHORT = 58, TAIL_GAP = 120;
+const WAVE_W = 110, LANE_PAD = 46;
+
+// ------------------------------------------------------------------------------------------ estado
+let S = null;            // {nombre, proyecto, mapa, audio_s, max_dens, pistas}
+let inst = "guitar", nivel = 3, grid = 120;
+let sel = new Set();     // "t:lane"
+let tramo = null;        // [ms0, ms1]
+let viewMs = 0, zoom = 0.25;          // ms en la línea de toque; px por ms
+let undoS = [], redoS = [], dirty = false;
+let drag = null, hover = null;
+const cv = document.getElementById("cv"), cx = cv.getContext("2d");
+const $ = id => document.getElementById(id);
+
+// ------------------------------------------------------------------------------------------ tiempo
+function tickToMs(t){
+  const T = S.mapa.tempo; let lo = 0, hi = T.length - 1;
+  while (lo < hi){ const m = (lo + hi + 1) >> 1; if (T[m][0] <= t) lo = m; else hi = m - 1; }
+  return T[lo][1] + (t - T[lo][0]) * T[lo][2];
+}
+function msToTick(ms){
+  const T = S.mapa.tempo; let lo = 0, hi = T.length - 1;
+  while (lo < hi){ const m = (lo + hi + 1) >> 1; if (T[m][1] <= ms) lo = m; else hi = m - 1; }
+  return T[lo][0] + (ms - T[lo][1]) / T[lo][2];
+}
+function barOf(t){
+  const B = S.mapa.compases; let lo = 0, hi = B.length - 1;
+  while (lo < hi){ const m = (lo + hi + 1) >> 1; if (B[m][0] <= t) lo = m; else hi = m - 1; }
+  return lo;
+}
+const snap = t => Math.max(0, Math.round(t / grid) * grid);
+const fmt = ms => { ms = Math.max(0, ms); const m = Math.floor(ms / 60000); const s = (ms % 60000) / 1000; return m + ":" + s.toFixed(3).padStart(6, "0"); };
+const fmt1 = ms => { ms = Math.max(0, ms); const m = Math.floor(ms / 60000); const s = (ms % 60000) / 1000; return m + ":" + s.toFixed(1).padStart(4, "0"); };
+
+// ------------------------------------------------------------------------------------------ datos
+const track = () => S.proyecto.niveles[nivel][inst];
+const gems = () => track().gemas;
+function keyOf(t, li){ return t + ":" + li; }
+function parseKey(k){ const [t, l] = k.split(":"); return [+t, +l]; }
+function findGem(t){ const g = gems(); let lo = 0, hi = g.length - 1;
+  while (lo <= hi){ const m = (lo + hi) >> 1; if (g[m].t === t) return m; if (g[m].t < t) lo = m + 1; else hi = m - 1; } return -1; }
+function sortGems(arr){ arr.sort((a, b) => a.t - b.t); }
+
+function addLane(arr, t, li, len){
+  const i = arr.findIndex(g => g.t === t);
+  if (i >= 0){ arr[i].lanes |= LANES[li]; if (len !== undefined) arr[i].len = Math.max(arr[i].len, len); }
+  else { arr.push({t, lanes: LANES[li], len: len || 0}); sortGems(arr); }
+}
+function removeLane(arr, t, li){
+  const i = arr.findIndex(g => g.t === t);
+  if (i < 0) return;
+  arr[i].lanes &= ~LANES[li];
+  if (!arr[i].lanes) arr.splice(i, 1);
+}
+function snapshot(){
+  undoS.push(JSON.stringify(S.proyecto.niveles)); if (undoS.length > 200) undoS.shift();
+  redoS = []; setDirty(true);
+}
+function undo(){ if (!undoS.length) return; redoS.push(JSON.stringify(S.proyecto.niveles)); S.proyecto.niveles = JSON.parse(undoS.pop()); sel.clear(); setDirty(true); draw(); }
+function redo(){ if (!redoS.length) return; undoS.push(JSON.stringify(S.proyecto.niveles)); S.proyecto.niveles = JSON.parse(redoS.pop()); sel.clear(); setDirty(true); draw(); }
+function setDirty(v){ dirty = v; $("dirty").style.display = v ? "inline" : "none"; $("undo").disabled = !undoS.length; $("redo").disabled = !redoS.length; }
+
+// ------------------------------------------------------------------------------------------ geometría
+let W = 0, H = 0, DPR = 1;
+function layout(){
+  const r = cv.getBoundingClientRect(); DPR = window.devicePixelRatio || 1;
+  W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+// altura de la línea de reproducción (fracción desde arriba): a media pantalla se ve lo que viene y lo que acaba de pasar.
+// Ajustable en «Mezcla y vista»; se recuerda en este navegador.
+let lineaFrac = 0.5;
+try { const v = parseFloat(localStorage.getItem("rbu_linea")); if (v >= 0.15 && v <= 0.92) lineaFrac = v; } catch (e) {}
+const strikeY = () => Math.round(Math.min(H - 60, Math.max(80, H * lineaFrac)));
+const laneArea = () => { const x0 = WAVE_W + LANE_PAD, w = Math.min(520, W - x0 - 40); return {x0, w, lw: w / 4}; };
+const yOf = ms => strikeY() - (ms - viewMs) * zoom;
+const msOf = y => viewMs + (strikeY() - y) / zoom;
+function laneAt(x){ const {x0, lw} = laneArea(); const l = Math.floor((x - x0) / lw); return (l >= 0 && l < 4) ? l : -1; }
+
+// ------------------------------------------------------------------------------------------ densidad
+function densidad(){
+  const g = gems(), lim = S.max_dens[inst] || 12, zonas = [];
+  const ms = g.map(x => tickToMs(x.t));
+  let j = 0;
+  for (let i = 0; i < ms.length; i++){
+    while (j < ms.length && ms[j] < ms[i] + 1000) j++;
+    if (j - i > lim){
+      const last = zonas[zonas.length - 1];
+      if (last && ms[i] <= last[1]) last[1] = ms[i] + 1000; else zonas.push([ms[i], ms[i] + 1000]);
+    }
+  }
+  return {zonas, lim};
+}
+
+// Rachas en UNA mano: 3+ notas seguidas que solo usan rojo/amarillo (L y cruceta, mano izquierda) o solo verde/azul
+// (botón y R, mano derecha), más juntas que gap ms y alternando botones. Misma regla que tools\manos.py (importador).
+const IZQ = 3, DER = 12;
+const manoDe = l => l && !(l & ~IZQ) ? IZQ : l && !(l & ~DER) ? DER : 0;
+const alCentro = (l, m) => m === IZQ ? (l << 1) & 6 : (l >> 1) & 6;   // izq: R→Y, Y→G · der: B→G, G→Y
+function rachasMano(arr, gap){
+  const out = []; let cur = [], curM = 0;
+  // solo cuenta si la mano tiene que ALTERNAR (2+ cambios de botón); repetir un mismo botón se toca bien
+  const cierra = () => { let c = 0; for (let k = 1; k < cur.length; k++) if (cur[k].lanes !== cur[k - 1].lanes) c++;
+    if (cur.length >= 3 && c >= 2) out.push({m: curM, notas: cur}); cur = []; };
+  for (const g of arr){
+    const m = manoDe(g.lanes);
+    if (!m || cur.length && (m !== curM || gap > 0 && tickToMs(g.t) - tickToMs(cur[cur.length - 1].t) >= gap)) cierra();
+    if (m){ cur.push(g); curM = m; }
+  }
+  cierra();
+  return out;
+}
+function repartirManos(){
+  if (sel.size){                       // selección a mano: rojo/amarillo un carril a la derecha, verde/azul a la izquierda
+    const por = new Map();
+    for (const k of sel){ const [t, li] = parseKey(k); por.set(t, (por.get(t) || 0) | LANES[li]); }
+    const arr = gems(); let n = 0, saltadas = 0; const cambios = [];
+    for (const [t, m] of por){
+      const g = arr[findGem(t)]; if (!g) continue;
+      const a = alCentro(m & IZQ, IZQ), b = alCentro(m & DER, DER), resto = g.lanes & ~m;
+      if ((a & b) || (resto & (a | b))){ saltadas++; continue; }      // chocaría con otra nota del acorde
+      cambios.push([g, resto | a | b, a | b, m]);
+    }
+    if (!cambios.length){ toast(saltadas ? "No se pueden mover: chocarían con otra nota del acorde" : "No hay notas en la selección"); return; }
+    snapshot(); sel.clear();
+    for (const [g, nl, nm, m] of cambios){ g.lanes = nl; n += bitCount(m); for (let li = 0; li < 4; li++) if (nm & LANES[li]) sel.add(keyOf(g.t, li)); }
+    toast(`${n} notas movidas un carril hacia el centro` + (saltadas ? ` (${saltadas} no, chocaban con el acorde)` : ""));
+    draw(); return;
+  }
+  const gap = +$("izqGap").value;
+  let r = inTramo(false);
+  if (!r.length){
+    if (!confirm("No hay tramo ni notas seleccionadas. ¿Aplicarlo a toda la pista (" + NOMBRE[inst] + ", " + NIV[nivel] + ")?")) return;
+    r = gems().slice();
+  }
+  r.sort((a, b) => a.t - b.t);
+  if (gap > 0 ? !rachasMano(r, gap).length : !r.some(g => manoDe(g.lanes))){ toast("No hay rachas rápidas en una sola mano aquí"); return; }
+  snapshot();
+  let n = 0;
+  if (gap > 0){
+    for (let pasada = 0; pasada < 4; pasada++){      // al mover, las vecinas pueden formar racha nueva (igual que manos.py)
+      const rr = rachasMano(r, gap); if (!rr.length) break;
+      for (const {m, notas} of rr) for (const g of notas){ g.lanes = alCentro(g.lanes, m); n++; }
+    }
+  } else for (const g of r){ const m = manoDe(g.lanes); if (m){ g.lanes = alCentro(g.lanes, m); n++; } }
+  sel.clear();
+  toast(`${n} notas repartidas entre las dos manos`);
+  draw();
+}
+
+// ------------------------------------------------------------------------------------------ dibujo
+let waveCache = {};
+function draw(){
+  if (!S) return;
+  const {x0, w, lw} = laneArea(), sy = strikeY();
+  cx.fillStyle = "#0f121a"; cx.fillRect(0, 0, W, H);
+  const msTop = msOf(0) + 200, msBot = msOf(H) - 200;
+  const tTop = msToTick(msTop), tBot = Math.max(0, msToTick(msBot));
+  // fondo del carril
+  cx.fillStyle = "#171b28"; cx.fillRect(x0, 0, w, H);
+  for (let l = 1; l < 4; l++){ cx.fillStyle = "#222839"; cx.fillRect(x0 + l * lw - 0.5, 0, 1, H); }
+  // tramo
+  if (tramo){
+    const ya = yOf(tramo[0]), yb = yOf(tramo[1]);
+    cx.fillStyle = "rgba(61,107,224,.16)"; cx.fillRect(0, yb, x0 + w + 30, ya - yb);
+    cx.fillStyle = "#3d6be0"; cx.fillRect(0, ya - 1, x0 + w + 30, 2); cx.fillRect(0, yb - 1, x0 + w + 30, 2);
+  }
+  // densidad excesiva
+  const dz = densidad();
+  for (const [a, b] of dz.zonas){
+    if (b < msBot || a > msTop) continue;
+    cx.fillStyle = "rgba(229,72,77,.13)"; cx.fillRect(x0, yOf(b), w, yOf(a) - yOf(b));
+    cx.fillStyle = "rgba(229,72,77,.9)"; cx.fillRect(x0 + w + 4, yOf(b), 4, yOf(a) - yOf(b));
+  }
+  // rachas rápidas en una sola mano (marca naranja: a la izquierda de los carriles si es rojo/amarillo, a la derecha si verde/azul)
+  for (const {m, notas: run} of rachasMano(gems(), +$("izqGap").value || 200)){
+    const a = tickToMs(run[0].t), b = tickToMs(run[run.length - 1].t);
+    if (b < msBot || a > msTop) continue;
+    cx.fillStyle = "rgba(245,158,11,.95)"; cx.fillRect(m === IZQ ? x0 - 7 : x0 + w + 10, yOf(b) - 6, 4, yOf(a) - yOf(b) + 12);
+  }
+  // onda del audio encima de los carriles (tecla Q)
+  if (ondaSobre) drawWaveOverlay(x0, w);
+  // compases y tiempos
+  const B = S.mapa.compases;
+  cx.font = "11px system-ui"; cx.textAlign = "right";
+  for (let i = Math.max(0, barOf(tBot) - 1); i < B.length && B[i][0] <= tTop; i++){
+    const [a, b] = B[i];
+    for (let t = a + 480; t < b; t += 480){ const y = yOf(tickToMs(t)); cx.fillStyle = "#262c3f"; cx.fillRect(x0, y, w, 1); }
+    if (grid < 480 && zoom > 0.35) for (let t = a + grid; t < b; t += grid){ if (t % 480){ const y = yOf(tickToMs(t)); cx.fillStyle = "#1c2131"; cx.fillRect(x0, y, w, 1); } }
+    const y = yOf(tickToMs(a));
+    cx.fillStyle = "#4a5372"; cx.fillRect(x0, y - 1, w, 2);
+    cx.fillStyle = "#8e95ad"; cx.fillText("c." + (i + 1), x0 - 6, y + 4);
+  }
+  // estrella (solo lectura) y solos (se marcan en el panel: «Marcar tramo como solo»)
+  const tr = track();
+  for (const [a, b] of tr.estrella){ const ya = yOf(tickToMs(a)), yb = yOf(tickToMs(b)); cx.fillStyle = "rgba(120,220,255,.55)"; cx.fillRect(x0 - 5, yb, 3, ya - yb); }
+  for (const [a, b] of tr.solos){ const ya = yOf(tickToMs(a)), yb = yOf(tickToMs(b)); cx.fillStyle = "rgba(190,120,255,.6)"; cx.fillRect(x0 + w + 12, yb, 3, ya - yb);
+    // la etiqueta acompaña al solo: junto a la línea de golpeo mientras pasa, y fuera de pantalla si ya no se ve
+    const arriba = Math.max(yb, 0) + 12, abajo = Math.min(ya, H) - 4;
+    if (arriba <= abajo){ cx.save(); cx.fillStyle = "#c79bff"; cx.textAlign = "left";
+      cx.fillText("SOLO", x0 + w + 20, Math.max(arriba, Math.min(abajo, strikeY() - 24))); cx.restore(); } }
+  // notas
+  const g = gems();
+  const nh = Math.max(8, Math.min(16, 14 * Math.sqrt(zoom / 0.25)));
+  const moving = drag && drag.kind === "move" ? drag : null;
+  const ghost = moving ? moving.preview : null;
+  const drawGem = (t, li, len, selected, alpha) => {
+    const ms = tickToMs(t), y = yOf(ms), x = x0 + li * lw;
+    const ye = len >= 240 ? yOf(tickToMs(t + len)) : y;
+    if (y < -400 || ye > H + 50) return;          // se dibuja mientras se vea algo de la nota o de su cola
+    cx.globalAlpha = alpha;
+    if (len >= 240){                                // cola entera aunque la cabeza ya haya salido por abajo
+      const yb = Math.min(y, H + 20);
+      cx.fillStyle = COL[li]; cx.globalAlpha = alpha * .55;
+      roundRect(x + lw * .36, Math.max(ye, -20), lw * .28, yb - Math.max(ye, -20), 4); cx.fill(); cx.globalAlpha = alpha;
+    }
+    if (y > H + 50){ cx.globalAlpha = 1; return; }
+    cx.fillStyle = COL[li]; roundRect(x + 6, y - nh / 2, lw - 12, nh, 5); cx.fill();
+    if (selected){ cx.strokeStyle = "#fff"; cx.lineWidth = 2; cx.setLineDash([4, 3]); roundRect(x + 3, y - nh / 2 - 3, lw - 6, nh + 6, 7); cx.stroke(); cx.setLineDash([]); }
+    cx.globalAlpha = 1;
+  };
+  let maxLen = 0; for (const e of g) if (e.len > maxLen) maxLen = e.len;   // colas largas que empezaron más abajo
+  const lo = lowerIdx(g, tBot - maxLen - 480);
+  for (let i = lo; i < g.length && g[i].t <= tTop; i++){
+    const x = g[i];
+    for (let li = 0; li < 4; li++) if (x.lanes & LANES[li]){
+      const k = keyOf(x.t, li);
+      drawGem(x.t, li, x.len, sel.has(k), ghost && sel.has(k) ? .25 : 1);
+    }
+  }
+  if (ghost) for (const [t, li, len] of ghost) drawGem(t, li, len, true, .9);
+  // MODO PEGAR: lo copiado, en verde, con su primera nota donde está el ratón
+  if (copia && pegando){
+    const an = pegando.t, d = copia.niveles[nivel] ? nivel : +Object.keys(copia.niveles)[0];
+    const ya = yOf(tickToMs(an + copia.r0)), yb = yOf(tickToMs(an + copia.r1));
+    cx.fillStyle = "rgba(63,185,80,.10)"; cx.fillRect(x0, yb, w, ya - yb);
+    cx.strokeStyle = "#3fb950"; cx.lineWidth = 2; cx.setLineDash([8, 5]); cx.strokeRect(x0 - 2, yb, w + 4, ya - yb); cx.setLineDash([]);
+    for (const n of copia.niveles[d]) for (let li = 0; li < 4; li++) if (n.lanes & LANES[li]){
+      const y = yOf(tickToMs(an + n.dt)); if (y < -20 || y > H + 20) continue;
+      cx.globalAlpha = .45; cx.fillStyle = COL[li]; roundRect(x0 + li * lw + 6, y - nh / 2, lw - 12, nh, 5); cx.fill(); cx.globalAlpha = 1;
+      cx.strokeStyle = "#fff"; cx.lineWidth = 1.5; cx.setLineDash([3, 3]); roundRect(x0 + li * lw + 6, y - nh / 2, lw - 12, nh, 5); cx.stroke(); cx.setLineDash([]);
+    }
+    const ys = yOf(tickToMs(an)); cx.fillStyle = "#3fb950"; cx.fillRect(x0 - 8, ys - 1, w + 16, 2);
+    cx.save(); cx.font = "bold 12px system-ui"; cx.fillStyle = "#3fb950"; cx.textAlign = "left";
+    cx.fillText(`PEGAR: clic · ${fmt(tickToMs(an))} · c.${barOf(an) + 1}` + (d !== nivel ? ` (vista: ${NIV[d]})` : ""), x0 + 4, Math.max(14, Math.min(H - 6, ys + 16))); cx.restore();
+  }
+  // fantasma de añadir
+  if (hover && !drag && hover.lane >= 0 && !hover.onGem){
+    const y = yOf(tickToMs(hover.t)), x = x0 + hover.lane * lw;
+    cx.strokeStyle = COL[hover.lane]; cx.lineWidth = 2; cx.setLineDash([5, 4]); roundRect(x + 6, y - nh / 2, lw - 12, nh, 5); cx.stroke(); cx.setLineDash([]);
+  }
+  // recuadro
+  if (drag && drag.kind === "box"){
+    cx.strokeStyle = "#fff"; cx.setLineDash([4, 3]); cx.strokeRect(Math.min(drag.x0, drag.x1), Math.min(drag.y0, drag.y1), Math.abs(drag.x1 - drag.x0), Math.abs(drag.y1 - drag.y0)); cx.setLineDash([]);
+  }
+  // botones del juego + línea de toque
+  for (let l = 0; l < 4; l++){ cx.fillStyle = COL[l]; cx.globalAlpha = R.held[l] ? .85 : .28; cx.fillRect(x0 + l * lw, sy + 6, lw, Math.min(R.on ? 46 : 14, H - sy - 6)); cx.globalAlpha = 1; }
+  if (R.on){
+    cx.font = "bold 18px system-ui"; cx.textAlign = "center"; cx.fillStyle = "#fff";
+    for (let l = 0; l < 4; l++) cx.fillText(R_TECLAS[l].toUpperCase(), x0 + l * lw + lw / 2, sy + 36);
+    cx.textAlign = "left"; cx.font = "bold 13px system-ui"; cx.fillStyle = A.playing ? "#ff5b5b" : "#ffb35b";
+    cx.fillText(A.playing ? "● GRABANDO (modo rápido)" : "MODO RÁPIDO · Espacio para empezar", x0 + 8, 18);
+  }
+  cx.fillStyle = "#ff5b5b"; cx.fillRect(0, sy - 1, x0 + w + 40, 2);
+  cx.fillStyle = "#ff8d8d"; cx.textAlign = "left"; cx.font = "12px ui-monospace,Consolas,monospace";
+  cx.fillText(fmt(viewMs) + "  c." + (barOf(Math.max(0, msToTick(viewMs) + 2)) + 1), x0 + w + 26, sy - 6);
+  // columna del audio
+  drawWave(msTop, msBot);
+  // info del instrumento
+  cx.textAlign = "left"; cx.font = "12px system-ui"; cx.fillStyle = "#8e95ad";
+  const n = g.length;
+  cx.fillText(`${NIV[nivel]} · ${NOMBRE[inst]} · ${n} notas · máx. oficial ${dz.lim}/s` + (dz.zonas.length ? ` · ${dz.zonas.length} tramos densos` : ""), x0 + w + 26, 18);
+  updateSide();
+}
+function lowerIdx(g, t){ let lo = 0, hi = g.length; while (lo < hi){ const m = (lo + hi) >> 1; if (g[m].t < t) lo = m + 1; else hi = m; } return lo; }
+function roundRect(x, y, w, h, r){ r = Math.min(r, Math.abs(h) / 2, w / 2); cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); }
+
+// ---- MODO RÁPIDO: grabar notas tocando E R I O mientras suena la canción
+const R_TECLAS = ["e", "r", "i", "o"];
+const R = {on: false, held: {}, toma: false, creadas: new Set(), grupoMs: null, grupoT: 0, ini: 0};
+function rModo(v){
+  R.on = v; $("rapidoBtn").classList.toggle("prim", v);
+  if (!v){ R.held = {}; }
+  toast(v ? "Modo rápido: Espacio para que suene y toca con E R I O" : "Modo rápido desactivado"); draw();
+}
+function rAjuste(){ return +$("rAjuste").value; }
+// Momento que se estaba OYENDO cuando se pulsó la tecla (descuenta el retraso de la salida de audio)
+function rOido(e){
+  let ctxT;
+  try {
+    const o = A.ctx.getOutputTimestamp();
+    ctxT = o.contextTime + (e.timeStamp - o.performanceTime) / 1000;
+  } catch (er){ ctxT = A.ctx.currentTime - (A.ctx.outputLatency || A.ctx.baseLatency || 0); }
+  return A.off + (ctxT - A.t0) * 1000 * A.rate - rAjuste();
+}
+function rPulsa(li, e){
+  if (!A.playing){ toast("Pulsa Espacio para que suene la canción"); return; }
+  const ms = rOido(e);
+  if (!R.toma){ snapshot(); R.toma = true; R.creadas = new Set(); }
+  let t;
+  if (R.grupoMs !== null && Math.abs(ms - R.grupoMs) <= 60) t = R.grupoT;       // casi a la vez = acorde
+  else { t = snap(msToTick(ms)); R.grupoMs = ms; R.grupoT = t; }
+  const arr = gems(), i = arr.findIndex(g => g.t === t);
+  if (i >= 0 && !R.creadas.has(t)){ arr[i].len = 0; arr[i].lanes = 0; }         // encima de una vieja: se reescribe
+  addLane(arr, t, li, 0); R.creadas.add(t);
+  R.held[li] = {t, ms};
+  draw();
+}
+function rSuelta(li, e){
+  const h = R.held[li]; if (!h) return; delete R.held[li];
+  rFijaCola(h, rOido(e));
+  draw();
+}
+function rFijaCola(h, msFin){
+  const g = gems()[findGem(h.t)]; if (!g) return;
+  const fin = snap(msToTick(msFin)), len = fin - h.t;
+  if (msFin - h.ms >= 220 && len >= 240) g.len = Math.max(g.len, len);
+}
+function rColasEnDirecto(){
+  if (!R.on) return;
+  const ahora = posMs();
+  for (const li in R.held){
+    const h = R.held[li], g = gems()[findGem(h.t)]; if (!g) continue;
+    const len = Math.round((msToTick(ahora) - h.t) / grid) * grid;
+    if (ahora - h.ms >= 220 && len >= 240) g.len = Math.max(g.len, len);
+  }
+}
+function rCerrarToma(msFin){
+  if (!R.toma){ R.held = {}; return; }
+  for (const li in R.held) rFijaCola(R.held[li], msFin);
+  R.held = {};
+  const arr = gems();
+  if ($("rReemplazar").checked){                    // regrabar: fuera las notas viejas del trozo que ha sonado
+    const a = msToTick(R.ini), b = msToTick(msFin);
+    track().gemas = arr.filter(g => R.creadas.has(g.t) || g.t < a || g.t > b);
+  }
+  // las colas no pueden pisar la nota siguiente
+  const g2 = gems();
+  for (let i = 0; i < g2.length - 1; i++) if (g2[i].len > 0 && g2[i].t + g2[i].len > g2[i + 1].t - TAIL_GAP){
+    g2[i].len = g2[i + 1].t - TAIL_GAP - g2[i].t; if (g2[i].len < 240) g2[i].len = 0;
+  }
+  toast(`Toma: ${R.creadas.size} notas (Ctrl+Z la deshace entera)`);
+  R.toma = false; R.grupoMs = null;
+}
+window.addEventListener("keyup", e => {
+  if (!R.on) return;
+  const k = e.key.toLowerCase();
+  if (R_TECLAS.includes(k)){ e.preventDefault(); rSuelta(R_TECLAS.indexOf(k), e); }
+});
+window.addEventListener("blur", () => { if (R.on && A.playing) { for (const li in R.held) delete R.held[li]; } });
+async function iaGenerar(){
+  const ms0 = tramo ? tramo[0] : 0, ms1 = tramo ? tramo[1] : S.audio_s * 1000;
+  const dentro = gems().filter(g => { const m = tickToMs(g.t); return m >= ms0 && m < ms1; }).length;
+  if (dentro && !confirm(`Se sustituyen las ${dentro} notas de ${tramo ? "este tramo" : "toda la pista"} (${NOMBRE[inst]}, ${NIV[nivel]}) por las que genere el modelo. Se puede deshacer con Ctrl+Z. ¿Seguir?`)) return;
+  $("genInfo").textContent = "El modelo está escuchando la pista… (la primera vez tarda unos segundos)"; $("iaGenerar").disabled = true;
+  try {
+    const resp = await fetch("/api/ia_generar?n=" + encodeURIComponent(S.nombre), {method: "POST",
+      body: JSON.stringify({proyecto: S.proyecto, inst, nivel, ms0, ms1})});
+    if (resp.status === 404){ $("genInfo").innerHTML = "<b>El editor está abierto con una versión anterior.</b> Cierra la ventana negra de «Editar canciones» y vuelve a abrirla (guarda antes si tienes cambios)."; return; }
+    const r = await resp.json();
+    if (!r.ok){ $("genInfo").textContent = r.error || "No se pudo"; return; }
+    snapshot();
+    const fuera = gems().filter(g => { const m = tickToMs(g.t); return m < ms0 || m >= ms1; });
+    track().gemas = fuera.concat(r.gemas.map(g => ({t: g.t, lanes: g.lanes, len: g.len}))); sortGems(track().gemas);
+    sel.clear();
+    const i = r.info;
+    $("genInfo").innerHTML = `<b>${i.notas} notas generadas</b> (${i.por_seg}/s, ${i.largas} largas) con ${i.modo}. Ctrl+Z lo deshace.`;
+    draw();
+  } catch (e){ $("genInfo").textContent = "Error: " + e; }
+  finally { $("iaGenerar").disabled = false; }
+}
+let ondaSobre = false;
+try { ondaSobre = localStorage.getItem("rbuOnda") === "1"; } catch (e) {}
+function setOnda(v){ ondaSobre = v; $("ondaBtn").classList.toggle("prim", v); try { localStorage.setItem("rbuOnda", v ? "1" : "0"); } catch (e) {} draw(); }
+// Onda de la pista que editas, a lo ancho de los 4 carriles: los golpes (picos) se ven justo donde van las notas.
+function drawWaveOverlay(x0, w){
+  const pk = A.peaks[inst]; if (!pk) return;
+  const step = 10, cxm = x0 + w / 2;
+  cx.fillStyle = "rgba(150,170,230,.30)";
+  for (let y = 0; y < H; y += 2){
+    const m0 = msOf(y + 2), m1 = msOf(y);
+    let mx = 0;
+    for (let i = Math.max(0, Math.floor(m0 / step)); i <= Math.min(pk.length - 1, Math.floor(m1 / step)); i++) if (pk[i] > mx) mx = pk[i];
+    const half = Math.min(1, mx * A.norm[inst]) * (w / 2 - 4);
+    if (half > .5) cx.fillRect(cxm - half, y, half * 2, 2);
+  }
+}
+function drawWave(msTop, msBot){
+  cx.fillStyle = "#11141e"; cx.fillRect(0, 0, WAVE_W, H);
+  const pk = A.peaks[inst];
+  if (pk){
+    const step = 10;   // ms por pico
+    cx.fillStyle = "#5b6584";
+    for (let y = 0; y < H; y += 2){
+      const m0 = msOf(y + 2), m1 = msOf(y);
+      let mx = 0;
+      for (let i = Math.max(0, Math.floor(m0 / step)); i <= Math.min(pk.length - 1, Math.floor(m1 / step)); i++) if (pk[i] > mx) mx = pk[i];
+      const half = Math.min(1, mx * A.norm[inst]) * (WAVE_W / 2 - 6);
+      if (half > .3) cx.fillRect(WAVE_W / 2 - half, y, half * 2, 2);
+    }
+  }
+  cx.fillStyle = "#8e95ad"; cx.font = "10px system-ui"; cx.textAlign = "center";
+  cx.fillText("audio: " + NOMBRE[inst], WAVE_W / 2, H - 8);
+  // marcas de tiempo cada 5 s
+  cx.textAlign = "left";
+  for (let s = Math.ceil(msBot / 5000) * 5000; s <= msTop; s += 5000){ const y = yOf(s); cx.fillStyle = "#3a4158"; cx.fillRect(0, y, 8, 1); cx.fillStyle = "#6b7390"; cx.fillText(fmt1(s), 10, y + 3); }
+}
+
+// ------------------------------------------------------------------------------------------ panel lateral
+function updateSide(){
+  if (typeof solosInfo === "function" && S && S.proyecto) solosInfo();
+  const ks = [...sel];
+  if (!ks.length){ $("selinfo").textContent = "Nada seleccionado. Ctrl + clic en las notas que quieras (o Ctrl + arrastrar un recuadro); arrastra en la columna del audio para elegir un tramo."; }
+  else if (ks.length === 1){
+    const [t, li] = parseKey(ks[0]); const i = findGem(t); const g = gems()[i];
+    const b = barOf(t), bs = S.mapa.compases[b][0];
+    const beat = (t - bs) / 480 + 1;
+    const len = g ? g.len : 0;
+    const marcas = [];
+    if (track().estrella.some(([a, c]) => a <= t && t <= c)) marcas.push("estrella");
+    if (track().solos.some(([a, c]) => a <= t && t <= c)) marcas.push("solo");
+    $("selinfo").innerHTML = `<div class="kv"><span>Compás</span><span>${b + 1} · tiempo ${+beat.toFixed(3)}</span>
+      <span>Tiempo</span><span class="mono">${fmt(tickToMs(t))}</span><span>Carril</span><span>${LANE_NAME[li]}${g && bitCount(g.lanes) > 1 ? " (acorde)" : ""}</span>
+      <span>Duración</span><span>${len >= 240 ? "larga, " + +(len / 480).toFixed(2) + " tiempos" : "corta"}</span>
+      <span>Marcas</span><span>${marcas.join(", ") || "—"}</span></div>`;
+  } else {
+    const ts = ks.map(k => parseKey(k)[0]);
+    $("selinfo").innerHTML = `<b>${ks.length}</b> notas seleccionadas<br><span class="mono">${fmt(tickToMs(Math.min(...ts)))} → ${fmt(tickToMs(Math.max(...ts)))}</span>`;
+  }
+  if (tramo){
+    const n = gems().filter(g => { const m = tickToMs(g.t); return m >= tramo[0] && m < tramo[1]; }).length;
+    $("tramoinfo").innerHTML = `<span class="mono">${fmt(tramo[0])} → ${fmt(tramo[1])}</span> · ${n} notas (${(n / Math.max(.001, (tramo[1] - tramo[0]) / 1000)).toFixed(1)}/s)`;
+  } else $("tramoinfo").textContent = "Sin tramo: las herramientas actúan sobre las notas seleccionadas.";
+  $("genAmbito").textContent = tramo ? "el tramo marcado" : "la pista entera";
+  $("simpAmbito").textContent = sel.size ? "las notas seleccionadas" : tramo ? "el tramo" : "la pista entera";
+  if (sel.size && tramo) $("tramoinfo").innerHTML += `<br><b>Hay ${sel.size} notas seleccionadas: las herramientas actúan sobre ellas</b> (Esc las suelta).`;
+}
+const bitCount = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1) + (v >> 3 & 1);
+
+// ------------------------------------------------------------------------------------------ hit test
+function hitGem(x, y){
+  const li = laneAt(x); if (li < 0) return null;
+  const g = gems(); const t0 = msToTick(msOf(y + 14)), t1 = msToTick(msOf(y - 14));
+  let best = null, bd = 1e9;
+  for (let i = lowerIdx(g, t0 - 1); i < g.length && g[i].t <= t1 + 1; i++){
+    if (!(g[i].lanes & LANES[li])) continue;
+    const d = Math.abs(yOf(tickToMs(g[i].t)) - y);
+    if (d < bd){ bd = d; best = {t: g[i].t, li}; }
+  }
+  return best && bd <= 11 ? best : null;
+}
+function hitTail(x, y){
+  const li = laneAt(x); if (li < 0) return null;
+  const g = gems();
+  for (let i = lowerIdx(g, msToTick(msOf(H)) - 8000); i < g.length && g[i].t <= msToTick(msOf(0)); i++){
+    const e = g[i]; if (!(e.lanes & LANES[li]) || e.len < 240) continue;
+    const ye = yOf(tickToMs(e.t + e.len)), yb = yOf(tickToMs(e.t));
+    if (y >= ye - 7 && y <= yb - 10) return {t: e.t, li, nearEnd: y <= ye + 10};
+  }
+  return null;
+}
+
+// ------------------------------------------------------------------------------------------ ratón
+cv.addEventListener("contextmenu", e => e.preventDefault());
+cv.addEventListener("auxclick", e => e.preventDefault());   // sin autodesplazamiento ni abrir enlaces con el botón central
+cv.addEventListener("mousedown", e => {
+  if (!S) return;
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (e.button === 1){                  // botón central: agarrar y arrastrar la partitura
+    e.preventDefault(); if (A.playing) stop();
+    drag = {kind: "pan", y0: y, view0: viewMs}; cv.style.cursor = "grabbing"; return;
+  }
+  if (pegando && x >= WAVE_W){           // modo pegar: clic pega, clic derecho cancela
+    if (e.button === 2){ pegando = null; toast("Pegar cancelado"); draw(); return; }
+    pegando.t = snap(msToTick(msOf(y))); pegarEn(pegando.t); return;
+  }
+  if (x < WAVE_W){                      // columna del audio: tramo o salto
+    drag = {kind: "range", ms0: msOf(y), ms1: msOf(y), y0: y}; return;
+  }
+  const h = hitGem(x, y), tl = !h && hitTail(x, y);
+  if (e.button === 2){
+    if (h){ snapshot(); removeLane(gems(), h.t, h.li); sel.delete(keyOf(h.t, h.li)); draw(); }
+    return;
+  }
+  if (tl){
+    snapshot(); drag = {kind: "tail", t: tl.t, li: tl.li}; return;
+  }
+  // Ctrl (o Mayús) + clic en una nota = añadirla / quitarla de la selección; Ctrl + arrastrar = recuadro (suma)
+  if (e.shiftKey || e.ctrlKey || e.metaKey){ drag = {kind: "box", x0: x, y0: y, x1: x, y1: y, hit: h}; return; }
+  if (h){
+    const k = keyOf(h.t, h.li);
+    if (!sel.has(k)){ sel.clear(); sel.add(k); }
+    drag = {kind: "move", x0: x, y0: y, t0: h.t, li0: h.li, moved: false, preview: null};
+    draw(); return;
+  }
+  const li = laneAt(x);
+  if (li < 0){ sel.clear(); draw(); return; }
+  const t = snap(msToTick(msOf(y)));
+  snapshot(); addLane(gems(), t, li); sel.clear(); sel.add(keyOf(t, li));
+  drag = {kind: "new", t, li};
+  draw();
+});
+window.addEventListener("mousemove", e => {
+  if (!S) return;
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (!drag){
+    const li = laneAt(x);
+    hover = (x >= WAVE_W && li >= 0 && y >= 0 && y <= H) ? {lane: li, t: snap(msToTick(msOf(y))), onGem: !!hitGem(x, y) || !!hitTail(x, y)} : null;
+    if (pegando && x >= WAVE_W && y >= 0 && y <= H){ pegando.t = snap(msToTick(msOf(y))); cv.style.cursor = "copy"; draw(); return; }
+    cv.style.cursor = hover && hover.onGem ? "grab" : (x < WAVE_W ? "row-resize" : "crosshair");
+    draw(); return;
+  }
+  if (drag.kind === "pan"){ viewMs = clampMs(drag.view0 + (y - drag.y0) / zoom); A.off = viewMs; draw(); return; }
+  if (drag.kind === "range"){ drag.ms1 = msOf(y); tramo = [Math.min(drag.ms0, drag.ms1), Math.max(drag.ms0, drag.ms1)]; draw(); }
+  else if (drag.kind === "box"){ drag.x1 = x; drag.y1 = y; draw(); }
+  else if (drag.kind === "new" || drag.kind === "tail"){
+    const te = snap(msToTick(msOf(y)));
+    const i = findGem(drag.t); if (i < 0) return;
+    const len = te - drag.t;
+    gems()[i].len = len >= 240 ? len : 0;
+    draw();
+  } else if (drag.kind === "move"){
+    const dt = snap(msToTick(msOf(y))) - snap(msToTick(msOf(drag.y0)));
+    const dl = laneAt(x) >= 0 ? laneAt(x) - drag.li0 : 0;
+    if (dt || dl || drag.moved){
+      drag.moved = true;
+      drag.dt = dt; drag.dl = dl;
+      drag.preview = [...sel].map(k => { const [t, li] = parseKey(k); const g = gems()[findGem(t)]; return [Math.max(0, t + dt), Math.min(3, Math.max(0, li + dl)), g ? g.len : 0]; });
+      draw();
+    }
+  }
+});
+window.addEventListener("mouseup", e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.kind === "pan"){ cv.style.cursor = "grab"; draw(); return; }
+  if (d.kind === "range"){
+    if (Math.abs(yOf(d.ms0) - yOf(d.ms1)) < 4){ tramo = null; seek(d.ms0); }
+  } else if (d.kind === "box" && Math.abs(d.x1 - d.x0) < 4 && Math.abs(d.y1 - d.y0) < 4){
+    if (d.hit){ const k = keyOf(d.hit.t, d.hit.li); sel.has(k) ? sel.delete(k) : sel.add(k); }
+  } else if (d.kind === "box"){
+    const ta = msToTick(msOf(Math.max(d.y0, d.y1))), tb = msToTick(msOf(Math.min(d.y0, d.y1)));
+    const la = laneAt(Math.min(d.x0, d.x1)), lb = laneAt(Math.max(d.x0, d.x1));
+    for (const g of gems()) if (g.t >= ta && g.t <= tb) for (let li = Math.max(0, la); li <= (lb < 0 ? 3 : lb); li++) if (g.lanes & LANES[li]) sel.add(keyOf(g.t, li));
+  } else if (d.kind === "move" && d.moved && (d.dt || d.dl)){
+    snapshot();
+    const arr = gems(), moved = [];
+    for (const k of sel){ const [t, li] = parseKey(k); const g = arr[arr.findIndex(x => x.t === t)]; moved.push([t, li, g ? g.len : 0]); }
+    for (const [t, li] of moved) removeLane(arr, t, li);
+    sel.clear();
+    for (const [t, li, len] of moved){ const nt = Math.max(0, t + d.dt), nl = Math.min(3, Math.max(0, li + d.dl)); addLane(arr, nt, nl, len); sel.add(keyOf(nt, nl)); }
+  }
+  draw();
+});
+cv.addEventListener("wheel", e => {
+  e.preventDefault();
+  if (e.ctrlKey){ zoom = Math.min(2, Math.max(0.04, zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); }
+  else {
+    const d = -e.deltaY / zoom * 0.6;
+    if (A.playing){
+      // sonando: se acumulan los pasos de la rueda y el audio se recoloca como mucho una vez por fotograma
+      A.ruedaA = (A.ruedaA == null ? posMs() : A.ruedaA) + d;
+      if (!A.ruedaRaf) A.ruedaRaf = requestAnimationFrame(() => { const m = A.ruedaA; A.ruedaA = null; A.ruedaRaf = 0; if (A.playing) seek(m); });
+      return;
+    }
+    viewMs = clampMs(viewMs + d);
+  }
+  draw();
+}, {passive: false});
+const clampMs = ms => Math.max(-2000, Math.min(S.audio_s * 1000, ms));
+
+// ------------------------------------------------------------------------------------------ teclado
+window.addEventListener("keydown", e => {
+  if (!S || e.target.tagName === "INPUT" && e.target.type !== "range" && e.target.type !== "checkbox") return;
+  const k = e.key;
+  if (R.on && !e.ctrlKey && !e.altKey && R_TECLAS.includes(k.toLowerCase())){ e.preventDefault(); if (!e.repeat) rPulsa(R_TECLAS.indexOf(k.toLowerCase()), e); return; }
+  if ((k === "g" || k === "G") && !e.ctrlKey){ rModo(!R.on); return; }
+  if (k === " "){ e.preventDefault(); togglePlay(); return; }
+  if (e.ctrlKey && (k === "z" || k === "Z")){ e.preventDefault(); undo(); return; }
+  if (e.ctrlKey && (k === "y" || k === "Y")){ e.preventDefault(); redo(); return; }
+  if (e.ctrlKey && (k === "s" || k === "S")){ e.preventDefault(); save(); return; }
+  if (e.ctrlKey && (k === "c" || k === "C")){ e.preventDefault(); copiar(); return; }
+  if (e.ctrlKey && (k === "v" || k === "V")){ e.preventDefault(); pegar(); return; }
+  if (e.ctrlKey && (k === "a" || k === "A")){ e.preventDefault(); sel.clear(); for (const g of inTramo(true)) for (let li = 0; li < 4; li++) if (g.lanes & LANES[li]) sel.add(keyOf(g.t, li)); draw(); return; }
+  if ((k === "q" || k === "Q") && !e.ctrlKey){ setOnda(!ondaSobre); return; }
+  if ((k === "m" || k === "M") && !e.ctrlKey){ volMudo = !volMudo; volGeneral(); return; }
+  if (k === "Escape"){ if (pegando){ pegando = null; toast("Pegar cancelado"); draw(); return; } sel.clear(); tramo = null; draw(); return; }
+  if (k === "Home"){ seek(0); return; }
+  if (k === "End"){ seek(S.audio_s * 1000 - 3000); return; }
+  if (k === "PageUp" || k === "PageDown"){ e.preventDefault(); const d = (k === "PageUp" ? 1 : -1) * (H * .8) / zoom; A.playing ? seek(posMs() + d) : (viewMs = clampMs(viewMs + d)); draw(); return; }
+  if (!sel.size) return;
+  if (k === "Delete" || k === "Backspace"){ e.preventDefault(); snapshot(); for (const s of sel){ const [t, li] = parseKey(s); removeLane(gems(), t, li); } sel.clear(); draw(); return; }
+  if (k === "ArrowUp" || k === "ArrowDown"){ e.preventDefault(); moveSel(k === "ArrowUp" ? grid : -grid, 0); return; }
+  if (k === "ArrowLeft" || k === "ArrowRight"){ e.preventDefault(); moveSel(0, k === "ArrowRight" ? 1 : -1); return; }
+  if ("1234".includes(k) && k.length === 1){ setLaneSel(+k - 1); return; }
+  if (k === "+" || k === "="){ tails(+grid); return; }
+  if (k === "-"){ tails(-grid); return; }
+});
+function moveSel(dt, dl){
+  snapshot();
+  const arr = gems(), moved = [];
+  for (const k of sel){ const [t, li] = parseKey(k); const g = arr.find(x => x.t === t); moved.push([t, li, g ? g.len : 0]); }
+  if (moved.some(([t, li]) => t + dt < 0 || li + dl < 0 || li + dl > 3)){ undoS.pop(); return; }
+  for (const [t, li] of moved) removeLane(arr, t, li);
+  sel.clear();
+  for (const [t, li, len] of moved){ addLane(arr, t + dt, li + dl, len); sel.add(keyOf(t + dt, li + dl)); }
+  draw();
+}
+function setLaneSel(l){
+  snapshot();
+  const arr = gems(), moved = [];
+  for (const k of sel){ const [t, li] = parseKey(k); const g = arr.find(x => x.t === t); moved.push([t, li, g ? g.len : 0]); }
+  for (const [t, li] of moved) removeLane(arr, t, li);
+  sel.clear();
+  for (const [t, , len] of moved){ addLane(arr, t, l, len); sel.add(keyOf(t, l)); }
+  draw();
+}
+
+// ------------------------------------------------------------------------------------------ herramientas por tramo
+function inTramo(allIfNone){
+  const g = gems();
+  // si hay notas seleccionadas a mano, mandan ellas (aunque haya tramo)
+  if (sel.size){ const ts = new Set([...sel].map(k => parseKey(k)[0])); return g.filter(x => ts.has(x.t)); }
+  if (tramo) return g.filter(x => { const m = tickToMs(x.t); return m >= tramo[0] && m < tramo[1]; });
+  return allIfNone ? g.slice() : [];
+}
+function needTarget(){ const r = inTramo(false); if (!r.length) toast("Elige un tramo (arrastra en la columna del audio) o selecciona notas"); return r; }
+function tails(d){
+  const r = needTarget(); if (!r.length) return;
+  snapshot();
+  for (const g of r){ const n = (g.len >= 240 ? g.len : 0) + d; g.len = n >= 240 ? n : (d > 0 ? 240 : 0); }
+  draw();
+}
+function posStrength(t){
+  const b = barOf(t), rel = t - S.mapa.compases[b][0];
+  if (rel === 0) return 100; if (rel % 480 === 0) return 50; if (rel % 240 === 0) return 25; if (rel % 120 === 0) return 10; return 0;
+}
+// Reducir densidad: mientras sobren notas, quita la de MENOS valor. Valor = posición en el compás (fuerte > débil),
+// acordes, notas largas y cambios de carril suman; repetir el mismo carril muy pegado a la anterior resta.
+function reducir(objetivo){
+  const r = needTarget(); if (!r.length) return;
+  const keep = r.slice().sort((a, b) => a.t - b.t);
+  const n0 = keep.length;
+  const target = typeof objetivo === "number" ? Math.max(1, Math.ceil(n0 / objetivo)) : null;
+  const val = (i) => {
+    const g = keep[i], p = keep[i - 1], q = keep[i + 1];
+    let v = posStrength(g.t) + (bitCount(g.lanes) > 1 ? 30 : 0) + (g.len >= 240 ? 40 : 0);
+    if (!p || p.lanes !== g.lanes) v += 20;
+    if (p && p.lanes === g.lanes && g.t - p.t <= 240) v -= 30;
+    if (q && q.lanes === g.lanes && q.t - g.t <= 240) v -= 10;
+    if (i === 0) v += 15;
+    return v;
+  };
+  const lim = S.max_dens[inst] || 12;
+  const tooDense = () => {   // ¿hay alguna ventana de 1 s por encima del máximo? -> índice de su primera nota
+    const ms = keep.map(g => tickToMs(g.t)); let j = 0;
+    for (let i = 0; i < ms.length; i++){ while (j < ms.length && ms[j] < ms[i] + 1000) j++; if (j - i > lim) return [i, j]; }
+    return null;
+  };
+  let guard = 0;
+  while (guard++ < 5000){
+    let lo = 0, hi = keep.length;
+    if (target !== null){ if (keep.length <= target) break; }
+    else { const w = tooDense(); if (!w) break; [lo, hi] = w; }
+    let bi = -1, bv = 1e9;
+    for (let i = lo; i < hi; i++){ const v = val(i); if (v < bv || (v === bv && keep[i].t % 480)){ bv = v; bi = i; } }
+    if (bi < 0) break;
+    keep.splice(bi, 1);
+  }
+  const quitar = new Set(r.map(g => g.t)); keep.forEach(g => quitar.delete(g.t));
+  if (!quitar.size){ toast("No hacía falta quitar nada"); return; }
+  snapshot();
+  track().gemas = gems().filter(g => !quitar.has(g.t));
+  sel.clear();
+  toast(`Quitadas ${quitar.size} de ${n0} notas`);
+  draw();
+}
+// ---- SIMPLIFICAR por niveles. «Rápido» = menos de 120 ms entre notas (semicorcheas a más de ~125 BPM).
+const SIMP = [
+  {nombre: "Muy suave", racha: 8, f: 1.00, gap: 0,   acorde: 4, colas: 0},
+  {nombre: "Suave",     racha: 5, f: 0.90, gap: 0,   acorde: 4, colas: 0},
+  {nombre: "Moderado",  racha: 3, f: 0.75, gap: 0,   acorde: 3, colas: 0},
+  {nombre: "Alto",      racha: 1, f: 0.60, gap: 120, acorde: 2, colas: 240},
+  {nombre: "Extremo",   racha: 1, f: 0.45, gap: 200, acorde: 1, colas: 480},
+];
+const RAPIDO_MS = 120;
+function fuerzaAudio(ms){            // 0..1: lo fuerte que suena el instrumento justo en la nota
+  const pk = A.peaks[inst]; if (!pk) return 0;
+  let mx = 0; for (let i = Math.max(0, Math.floor(ms / 10) - 1); i <= Math.floor(ms / 10) + 3 && i < pk.length; i++) mx = Math.max(mx, pk[i]);
+  return Math.min(1, mx * (A.norm[inst] || 1));
+}
+function simplificar(nv){
+  const P = SIMP[nv];
+  const r = inTramo(true); if (!r.length) return;
+  const keep = r.slice().sort((a, b) => a.t - b.t), n0 = keep.length;
+  const ms = new Map(keep.map(g => [g.t, tickToMs(g.t)]));
+  const amp = new Map(keep.map(g => [g.t, fuerzaAudio(ms.get(g.t))]));
+  const val = (i) => {
+    const g = keep[i], p = keep[i - 1], q = keep[i + 1];
+    let v = posStrength(g.t) + (bitCount(g.lanes) > 1 ? 30 : 0) + (g.len >= 240 ? 40 : 0) + 45 * amp.get(g.t);
+    if (!p || p.lanes !== g.lanes) v += 15;
+    if (p && p.lanes === g.lanes && ms.get(g.t) - ms.get(p.t) < RAPIDO_MS * 1.5) v -= 25;
+    if (q && q.lanes === g.lanes && ms.get(q.t) - ms.get(g.t) < RAPIDO_MS * 1.5) v -= 10;
+    if (i === 0 || i === keep.length - 1) v += 15;
+    return v;
+  };
+  const peor = (lo, hi) => { let bi = -1, bv = 1e9; for (let i = lo; i <= hi; i++){ const v = val(i); if (v < bv || (v === bv && keep[i].t % 480)){ bv = v; bi = i; } } return bi; };
+  const lim = Math.max(2, Math.round((S.max_dens[inst] || 12) * P.f));
+  let guard = 0;
+  while (guard++ < 20000 && keep.length > 1){
+    let quita = -1;
+    // 1) separación mínima
+    if (P.gap) for (let i = 1; i < keep.length; i++) if (ms.get(keep[i].t) - ms.get(keep[i - 1].t) < P.gap){ quita = peor(i - 1, i); break; }
+    // 2) rachas rápidas demasiado largas
+    if (quita < 0){
+      let a = 0;
+      for (let i = 1; i <= keep.length; i++){
+        const sigue = i < keep.length && ms.get(keep[i].t) - ms.get(keep[i - 1].t) < RAPIDO_MS;
+        if (!sigue){ if (i - a > P.racha){ quita = peor(a, i - 1); break; } a = i; }
+      }
+    }
+    // 3) notas por segundo
+    if (quita < 0){
+      let j = 0;
+      for (let i = 0; i < keep.length; i++){ while (j < keep.length && ms.get(keep[j].t) < ms.get(keep[i].t) + 1000) j++; if (j - i > lim){ quita = peor(i, j - 1); break; } }
+    }
+    if (quita < 0) break;
+    keep.splice(quita, 1);
+  }
+  const quitar = new Set(r.map(g => g.t)); keep.forEach(g => quitar.delete(g.t));
+  // 4) acordes y colas
+  let acordes = 0, colas = 0;
+  const cambios = [];
+  keep.forEach((g, i) => {
+    let lanes = g.lanes;
+    if (bitCount(lanes) > P.acorde){
+      const prev = i > 0 ? keep[i - 1].lanes : 0, bits = [0, 1, 2, 3].filter(l => lanes & LANES[l]);
+      bits.sort((a, b) => ((prev & LANES[a]) ? 1 : 0) - ((prev & LANES[b]) ? 1 : 0) || a - b);   // primero los que cambian
+      lanes = bits.slice(0, P.acorde).reduce((m, l) => m | LANES[l], 0);
+    }
+    const len = (g.len > 0 && g.len < P.colas) ? 0 : g.len;
+    if (lanes !== g.lanes || len !== g.len) cambios.push([g, lanes, len]);
+  });
+  if (!quitar.size && !cambios.length){ $("simpInfo").textContent = `${P.nombre}: no hacía falta cambiar nada.`; return; }
+  snapshot();
+  for (const [g, lanes, len] of cambios){ if (lanes !== g.lanes) acordes++; if (len !== g.len) colas++; g.lanes = lanes; g.len = len; }
+  track().gemas = gems().filter(g => !quitar.has(g.t));
+  sel.clear();
+  $("simpInfo").innerHTML = `<b>${P.nombre}</b> (${NOMBRE[inst]}, ${NIV[nivel]}): quitadas ${quitar.size} de ${n0} notas (${Math.round(100 * quitar.size / n0)} %)` +
+    (acordes ? `, ${acordes} acordes reducidos` : "") + (colas ? `, ${colas} notas largas cortas pasan a normales` : "") + ". Ctrl+Z lo deshace.";
+  draw();
+}
+document.querySelectorAll("[data-simp]").forEach(b => b.onclick = () => simplificar(+b.dataset.simp));
+$("limpio").onclick = () => reducir("max");
+$("colas0").onclick = () => { const r = needTarget(); if (!r.length) return; snapshot(); r.forEach(g => g.len = 0); draw(); };
+$("colasCortas").onclick = () => { const r = needTarget(); if (!r.length) return; snapshot(); let n = 0; r.forEach(g => { if (g.len > 0 && g.len < 480){ g.len = 0; n++; } }); toast(`${n} notas largas cortas pasan a normales`); draw(); };
+$("colasMas").onclick = () => tails(+grid);
+$("colasMenos").onclick = () => tails(-grid);
+$("borrarTramo").onclick = () => { const r = needTarget(); if (!r.length) return; snapshot(); const ts = new Set(r.map(g => g.t)); track().gemas = gems().filter(g => !ts.has(g.t)); sel.clear(); draw(); };
+$("selTramo").onclick = () => { sel.clear(); for (const g of inTramo(false)) for (let li = 0; li < 4; li++) if (g.lanes & LANES[li]) sel.add(keyOf(g.t, li)); draw(); };
+$("izqDer").onclick = repartirManos;
+$("izqGap").onchange = () => draw();
+$("quitarTramo").onclick = () => { tramo = null; draw(); };
+// ------------------------------------------------------------------------------------------ copiar y pegar
+// PRECISIÓN TOTAL (usuario, 2026-11-26): Pegar no pega a ciegas, entra en MODO PEGAR. Lo copiado sigue al ratón como
+// fantasma verde, con su PRIMERA NOTA en la línea de rejilla bajo el ratón (la rejilla elegida arriba), y se pega
+// donde haces clic. Esc o clic derecho cancelan. Se guarda en ticks (la música), así que el tempo no influye.
+// Con tramo se copia y, al pegar, se sustituye el tramo entero, aunque tenga huecos. Con notas seleccionadas, solo esas
+// notas, y se sustituye lo que haya entre la primera y la última.
+let copia = null;        // {inst, niveles: {d: [{dt, lanes, len, ...}]}, r0, r1, n} (dt, r0, r1 relativos a la 1.ª nota)
+let pegando = null;      // null, o {t: tick bajo el ratón donde caería la primera nota}
+function copiar(){
+  let t0, t1, porNivel = {};
+  const todas = $("copia4").checked;
+  if (sel.size){
+    const ks = [...sel].map(parseKey), arr = gems();
+    t0 = Math.min(...ks.map(k => k[0])); t1 = Math.max(...ks.map(k => k[0])) + 1;
+    const m = new Map();
+    for (const [t, li] of ks){ const g = arr.find(x => x.t === t); const o = m.get(t) || {...(g || {len: 0}), t, lanes: 0}; o.lanes |= LANES[li]; m.set(t, o); }
+    porNivel[nivel] = [...m.values()];
+    if (todas) toast("Con notas seleccionadas se copia solo esta dificultad (para las 4, marca un tramo)");
+  } else if (tramo){
+    t0 = Math.round(msToTick(tramo[0])); t1 = Math.round(msToTick(tramo[1]));
+    for (const d of (todas ? [0, 1, 2, 3] : [nivel]))
+      porNivel[d] = S.proyecto.niveles[d][inst].gemas.filter(g => g.t >= t0 && g.t < t1).map(g => ({...g}));
+  } else { toast("Marca un tramo (arrastra en la columna del audio) o selecciona notas para copiar"); return; }
+  const todasT = Object.values(porNivel).flat().map(g => g.t);
+  if (!todasT.length){ toast("No hay notas que copiar ahí"); return; }
+  const propias = porNivel[nivel] && porNivel[nivel].length ? porNivel[nivel] : Object.values(porNivel).flat();
+  const ancla = Math.min(...propias.map(g => g.t));
+  const niveles = {}; let n = 0;
+  for (const d in porNivel){ niveles[d] = porNivel[d].map(({t, ...resto}) => ({...resto, dt: t - ancla})); n += niveles[d].length; }
+  copia = {inst, niveles, r0: Math.min(t0, ...todasT) - ancla, r1: t1 - ancla, n};
+  const nv = Object.keys(niveles).map(d => NIV[d]).join(", ");
+  $("copiaInfo").innerHTML = `Copiado: ${n} notas de ${NOMBRE[inst]} (${nv}), desde ${fmt(tickToMs(ancla))} (c.${barOf(ancla) + 1}). ` +
+    `Pulsa <b>Pegar</b> (Ctrl+V): lo copiado sigue al ratón en verde y se pega donde hagas <b>clic</b>. <button id="vaciarCopia">Vaciar</button>`;
+  $("vaciarCopia").onclick = () => { copia = null; pegando = null; $("copiaInfo").textContent = "Portapapeles vacío."; draw(); };
+  toast(`Copiadas ${n} notas. Ctrl+V y clic donde quieras pegarlas`);
+}
+function pegar(){
+  if (!copia){ toast("Primero copia algo (Ctrl+C)"); return; }
+  if (A.playing) stop();
+  pegando = {t: hover ? hover.t : snap(msToTick(viewMs))};
+  toast("MODO PEGAR: la primera nota copiada va donde está el ratón. Clic para pegar · Esc o clic derecho cancelan");
+  draw();
+}
+function pegarEn(ancla){
+  const a = ancla + copia.r0, z = ancla + copia.r1, otroInst = copia.inst !== inst;
+  snapshot(); sel.clear(); let n = 0;
+  for (const d in copia.niveles){
+    const tr = S.proyecto.niveles[d][inst];
+    tr.gemas = tr.gemas.filter(g => g.t < a || g.t >= z);
+    for (const {dt, ...g} of copia.niveles[d]){ const t = ancla + dt; if (t < 0) continue;
+      tr.gemas.push({...g, t}); n++;
+      if (+d === nivel) for (let li = 0; li < 4; li++) if (g.lanes & LANES[li]) sel.add(keyOf(t, li)); }
+    sortGems(tr.gemas);
+  }
+  pegando = null; draw();
+  toast(`Pegadas ${n} notas en ${fmt(tickToMs(ancla))} (c.${barOf(ancla) + 1})` + (otroInst ? `, copiadas de ${NOMBRE[copia.inst]}` : "") + ". Ctrl+V para pegar otra vez; Ctrl+Z deshace.");
+}
+$("copiar").onclick = copiar;
+$("pegar").onclick = pegar;
+$("derivar").onclick = async () => {
+  if (!confirm("Se rehacen Fácil, Medio y Difícil de los 4 instrumentos a partir del Experto (se puede deshacer). ¿Seguir?")) return;
+  const r = await fetch("/api/derivar", {method: "POST", body: JSON.stringify(S.proyecto)});
+  if (!r.ok){ toast("Error al regenerar"); return; }
+  snapshot(); S.proyecto = await r.json(); toast("Dificultades regeneradas desde Experto"); draw();
+};
+
+// ------------------------------------------------------------------------------------------ audio
+const A = {ctx: null, bufs: {}, gains: {}, srcs: [], playing: false, t0: 0, off: 0, rate: 1, peaks: {}, norm: {}, lastClick: -1};
+async function loadAudio(){
+  $("loading").style.display = "flex";
+  A.ctx = new (window.AudioContext || window.webkitAudioContext)({sampleRate: 22050});
+  A.master = A.ctx.createGain(); A.master.connect(A.ctx.destination); volGeneral();
+  await Promise.all(S.pistas.map(async p => {
+    const ab = await (await fetch(`/audio/${S.nombre}/${p}.wav`)).arrayBuffer();
+    const buf = await A.ctx.decodeAudioData(ab);
+    A.bufs[p] = buf;
+    const g = A.ctx.createGain(); g.connect(A.master); A.gains[p] = g;
+    // picos cada 10 ms para la forma de onda
+    // posiciones EXACTAS de cada trozo de 10 ms (redondear el paso acumulaba ~0,23 %: 200 ms a los 85 s)
+    const d = buf.getChannelData(0), sr = buf.sampleRate, n = Math.ceil(d.length * 100 / sr), pk = new Float32Array(n);
+    let mx = 0;
+    for (let i = 0; i < n; i++){ let m = 0; const e = Math.min(d.length, Math.floor((i + 1) * sr / 100)); for (let j = Math.floor(i * sr / 100); j < e; j++){ const v = d[j] < 0 ? -d[j] : d[j]; if (v > m) m = v; } pk[i] = m; if (m > mx) mx = m; }
+    A.peaks[p] = pk; A.norm[p] = mx > 0 ? 1 / mx : 1;
+  }));
+  mix();
+  $("loading").style.display = "none";
+  document.body.dataset.audio = "ok";
+}
+function mix(){
+  const vi = +$("volI").value, vr = +$("volR").value;
+  for (const p in A.gains) A.gains[p].gain.value = (p === inst ? vi : vr);
+}
+// Durante la reproducción, la posición es lo que se está OYENDO (descuenta la latencia de la salida de audio)
+// menos la «Sincronía» manual (para auriculares bluetooth u otros retrasos que el navegador no conoce).
+function posMs(){
+  if (!A.playing) return A.off;
+  let t = A.ctx.currentTime;
+  try { const o = A.ctx.getOutputTimestamp(); if (o.contextTime > 0) t = o.contextTime + (performance.now() - o.performanceTime) / 1000; } catch (e) {}
+  return A.off + Math.max(0, t - A.t0) * 1000 * A.rate - rAjuste();
+}
+function play(){
+  if (A.playing || !A.ctx) return;
+  A.ctx.resume();
+  A.rate = +$("vel").value;
+  const off = Math.max(0, viewMs);
+  R.ini = off;
+  A.srcs = Object.keys(A.bufs).map(p => { const s = A.ctx.createBufferSource(); s.buffer = A.bufs[p]; s.playbackRate.value = A.rate; s.connect(A.gains[p]); s.start(0, off / 1000); return s; });
+  A.t0 = A.ctx.currentTime; A.off = off; A.playing = true; A.lastClick = msToTick(off);
+  $("play").textContent = "❚❚";
+  if (!A.raf) A.raf = requestAnimationFrame(tick);      // UN solo bucle de dibujo (antes cada seek añadía otro)
+}
+function stop(){
+  if (!A.playing) return;
+  rCerrarToma(posMs());
+  A.off = posMs(); A.srcs.forEach(s => { try { s.stop(); } catch(e){} }); A.srcs = []; A.playing = false;
+  viewMs = A.off; $("play").textContent = "▶"; draw();
+}
+function togglePlay(){ A.playing ? stop() : play(); }
+function seek(ms){ ms = clampMs(ms); const was = A.playing; if (was) stop(); viewMs = ms; A.off = ms; if (was) play(); draw(); }
+function tick(){
+  A.raf = 0;
+  if (!A.playing) return;
+  viewMs = posMs();
+  if (viewMs > S.audio_s * 1000){ stop(); return; }
+  rColasEnDirecto();
+  if ($("clic").checked){
+    const t = msToTick(viewMs), g = gems();
+    for (let i = lowerIdx(g, A.lastClick + 1); i < g.length && g[i].t <= t; i++) blip();
+    A.lastClick = t;
+  }
+  draw();
+  A.raf = requestAnimationFrame(tick);
+}
+function blip(){
+  const o = A.ctx.createOscillator(), g = A.ctx.createGain();
+  o.frequency.value = 1800; g.gain.setValueAtTime(.25, A.ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, A.ctx.currentTime + .04);
+  o.connect(g); g.connect(A.master || A.ctx.destination); o.start(); o.stop(A.ctx.currentTime + .05);
+}
+
+// ------------------------------------------------------------------------------------------ guardar
+async function save(){
+  if (!S) return;
+  $("save").disabled = true; $("save").textContent = "Guardando…";
+  try {
+    const r = await fetch("/api/guardar?n=" + S.nombre, {method: "POST", body: JSON.stringify(S.proyecto)});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    const out = [];
+    if (j.ok){ out.push(`<span class="o">✔ Guardado ${j.hora}. Final de la partitura ${j.final_s.toFixed(1)} s.</span>`); out.push("Actualizado: " + (j.destinos.length ? j.destinos.map(esc).join(", ") : "solo el proyecto")); setDirty(false); }
+    else out.push(`<span class="e">✖ NO se ha guardado: hay errores que romperían la canción.</span>`);
+    j.errores.forEach(x => out.push(`<span class="e">✖ ${esc(x)}</span>`));
+    j.avisos.forEach(x => out.push(`<span class="a">⚠ ${esc(x)}</span>`));
+    j.lineas.filter(l => !l.startsWith("- ⚠") && !l.startsWith("- ✖")).forEach(l => out.push(esc(l)));
+    $("informe").innerHTML = out.join("\n");
+    toast(j.ok ? "Guardado y compilado" : "Hay errores: mira el informe");
+  } catch (e){ $("informe").innerHTML = `<span class="e">Error: ${esc(e.message)}</span>`; toast("Error al guardar"); }
+  $("save").disabled = false; $("save").textContent = "Guardar y compilar";
+}
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+let toastT = 0;
+// ------------------------------------------------------------------------------------------ solos
+// Un solo es un tramo [tick inicio, tick fin] por instrumento; Harmonix lo pone igual en las 4 dificultades.
+// El .rbu admite 3 por pista; un solo sin notas dentro no cuenta.
+function solosInfo(){
+  const s = track().solos;
+  $("soloInfo").textContent = s.length ? s.map(([a, b]) => `${fmt(tickToMs(a))} → ${fmt(tickToMs(b))}`).join(" · ") : "Esta pista no tiene solos.";
+}
+function poneSolos(lista){
+  for (let d = 0; d < 4; d++) S.proyecto.niveles[d][inst].solos = lista.map(x => x.slice());
+}
+$("marcarSolo").onclick = () => {
+  if (!tramo){ toast("Primero arrastra en la columna del audio para marcar el tramo del solo"); return; }
+  let a = Math.round(msToTick(tramo[0])), b = Math.round(msToTick(tramo[1]));
+  if (!gems().some(g => g.t >= a && g.t <= b)){ toast("En ese tramo no hay notas de esta pista"); return; }
+  // se une con los solos que toque
+  let lista = track().solos.filter(([c, e]) => { if (e < a || c > b) return true; a = Math.min(a, c); b = Math.max(b, e); return false; });
+  lista.push([a, b]); lista.sort((x, y) => x[0] - y[0]);
+  if (lista.length > 3){ toast("Ya hay 3 solos en esta pista (el máximo del juego): quita uno antes"); return; }
+  snapshot(); poneSolos(lista); draw(); solosInfo();
+  toast(`Solo marcado en ${NOMBRE[inst]} (las 4 dificultades)`);
+};
+$("quitarSolo").onclick = () => {
+  const r = tramo ? [msToTick(tramo[0]), msToTick(tramo[1])] : [msToTick(viewMs), msToTick(viewMs)];
+  const lista = track().solos.filter(([c, e]) => e < r[0] || c > r[1]);
+  if (lista.length === track().solos.length){ toast(tramo ? "No hay ningún solo en el tramo" : "No hay ningún solo en el punto de reproducción"); return; }
+  snapshot(); poneSolos(lista); draw(); solosInfo(); toast("Solo quitado (las 4 dificultades)");
+};
+
+// ------------------------------------------------------------------------------------------ título y artista
+// El juego guarda 47 bytes (UTF-8) de cada uno; el nombre interno (Z...) no cambia, así que sigue siendo la misma canción.
+function nombreCancion(){
+  $("eTitulo").value = S.proyecto.titulo || ""; $("eArtista").value = S.proyecto.artista || "";
+  $("tit").textContent = S.proyecto.titulo + " — " + S.proyecto.artista;
+  document.title = S.proyecto.titulo + " · Editor RBU";
+}
+for (const [id, k] of [["eTitulo", "titulo"], ["eArtista", "artista"]]){
+  $(id).oninput = () => {
+    const v = $(id).value.replace(/\s+/g, " ").trimStart();
+    const largo = new TextEncoder().encode(v.trim()).length > 46;
+    $("nombreInfo").textContent = largo ? "Demasiado largo: el juego solo muestra unos 46 caracteres (se recortará)."
+                                        : "Es lo que sale en la lista del juego. Se aplica al guardar.";
+    if (!v.trim()) return;
+    S.proyecto[k] = v.trim(); setDirty(true);
+    $("tit").textContent = S.proyecto.titulo + " — " + S.proyecto.artista;
+  };
+  $(id).onblur = () => nombreCancion();
+}
+
+// ------------------------------------------------------------------------------------------ posición de la línea roja
+// slider: 0.15 = arriba … 0.92 = abajo (como estaba antes). Se invierte para que mover a la derecha = más arriba.
+$("lineaPos").value = 1.07 - lineaFrac;
+function ponLinea(f){
+  lineaFrac = Math.min(0.92, Math.max(0.15, f)); $("lineaPos").value = 1.07 - lineaFrac;
+  try { localStorage.setItem("rbu_linea", String(lineaFrac)); } catch (e) {}
+  if (S) draw();
+}
+$("lineaPos").oninput = () => ponLinea(1.07 - parseFloat($("lineaPos").value));
+$("lineaMedio").onclick = () => ponLinea(0.5);
+
+function toast(m){ const t = $("toast"); t.textContent = m; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 2200); }
+window.addEventListener("beforeunload", e => { if (dirty){ e.preventDefault(); e.returnValue = ""; } });
+
+// ------------------------------------------------------------------------------------------ arranque
+function buildInstr(){
+  const c = $("instr"); c.innerHTML = "";
+  for (const [k, n] of INSTR){ const b = document.createElement("button"); b.textContent = n; b.className = k === inst ? "on" : ""; b.onclick = () => { inst = k; sel.clear(); buildInstr(); mix(); draw(); }; c.appendChild(b); }
+}
+$("nivel").onchange = e => { nivel = +e.target.value; sel.clear(); draw(); };
+$("rejilla").onchange = e => { grid = +e.target.value; draw(); };
+$("vel").onchange = () => { if (A.playing){ stop(); play(); } };
+$("play").onclick = togglePlay;
+$("undo").onclick = undo; $("redo").onclick = redo; $("save").onclick = save;
+// Volumen general: curva al cuadrado (el oído no es lineal); se recuerda en este navegador.
+let volMudo = false;
+function volGeneral(){
+  const v = +$("volG").value;
+  $("volTxt").textContent = volMudo ? "mudo" : Math.round(v * 100) + "%";
+  $("volIco").textContent = volMudo || v === 0 ? "🔇" : v < .4 ? "🔈" : v < .75 ? "🔉" : "🔊";
+  if (A.master) A.master.gain.value = volMudo ? 0 : v * v;
+  try { localStorage.setItem("rbuVol", v); } catch (e) {}
+}
+try { const v = localStorage.getItem("rbuVol"); if (v !== null) $("volG").value = v; } catch (e) {}
+$("iaGenerar").onclick = iaGenerar;
+$("rapidoBtn").onclick = e => { e.currentTarget.blur(); rModo(!R.on); };
+$("rAjuste").oninput = () => { $("rAjusteTxt").textContent = rAjuste() + " ms"; try { localStorage.setItem("rbuAjuste", rAjuste()); } catch (e) {} };
+try { const v = localStorage.getItem("rbuAjuste"); if (v !== null){ $("rAjuste").value = v; $("rAjusteTxt").textContent = v + " ms"; } } catch (e) {}
+$("ondaBtn").onclick = () => setOnda(!ondaSobre);
+$("ondaBtn").classList.toggle("prim", ondaSobre);
+$("volG").oninput = () => { volMudo = false; volGeneral(); };
+$("volIco").onclick = e => { e.preventDefault(); volMudo = !volMudo; volGeneral(); };
+volGeneral();
+$("volI").oninput = mix; $("volR").oninput = mix;
+window.addEventListener("resize", () => { layout(); draw(); });
+
+async function openSong(n){
+  n = n.split("@")[0];
+  const r = await fetch("/api/proyecto?n=" + encodeURIComponent(n));
+  if (!r.ok){ toast("No existe " + n); return pick(); }
+  S = await r.json();
+  $("pick").style.display = "none";
+  nombreCancion();
+  const at =parseFloat((location.hash.split("@")[1] || "0").replace(",", "."));
+  location.hash = n + (at ? "@" + at : "");
+  buildInstr(); layout(); viewMs = (at || 0) * 1000; setDirty(false); draw();
+  try { await loadAudio(); }
+  catch (e){ console.error("audio:", e); $("loading").textContent = "No se pudo cargar el audio: " + e.message; document.body.dataset.audio = "error"; }
+  draw();
+}
+async function pick(){
+  $("pick").style.display = "flex";
+  const L = await (await fetch("/api/canciones")).json();
+  const c = $("songs"); c.innerHTML = L.length ? "" : "No hay canciones importadas todavía.";
+  for (const s of L){ const b = document.createElement("button"); b.className = "song"; b.innerHTML = `<b>${esc(s.titulo)}</b> — ${esc(s.artista)} <span class="small">(${s.nombre})</span>`; b.onclick = () => openSong(s.nombre); c.appendChild(b); }
+  // canciones dejadas en la carpeta «Canciones» que aún no están importadas
+  let F = [];
+  try { F = (await (await fetch("/api/fuentes")).json()).filter(f => !f.importada); } catch (e) {}
+  const h = document.createElement("div"); h.className = "small"; h.style.margin = "14px 0 6px";
+  h.innerHTML = F.length ? "<b>Sin importar todavía</b> (en la carpeta <b>customs&#92;Canciones</b>):" :
+    "Para añadir canciones, deja su carpeta (notes.mid o notes.chart + audio + song.ini) dentro de <b>customs&#92;Canciones</b> y vuelve a abrir esta lista.";
+  c.appendChild(h);
+  for (const f of F){
+    const b = document.createElement("button"); b.className = "song";
+    b.innerHTML = `<b>${esc(f.titulo)}</b> — ${esc(f.artista)} <span class="small">(importar como ${f.nombre})</span>`;
+    b.onclick = () => importarDesdeEditor(f, b); c.appendChild(b);
+    if (f.estado === "importando") importarDesdeEditor(f, b, true);
+  }
+}
+async function importarDesdeEditor(f, b, yaEmpezada){
+  b.disabled = true;
+  if (!yaEmpezada) await fetch("/api/importar", {method: "POST", body: JSON.stringify({carpeta: f.carpeta})});
+  for (;;){
+    await new Promise(r => setTimeout(r, 1500));
+    const st = await (await fetch("/api/importar_estado?carpeta=" + encodeURIComponent(f.carpeta))).json();
+    const ult = (st.log || []).filter(x => x.trim()).slice(-1)[0] || "";
+    b.innerHTML = `<b>${esc(f.titulo)}</b> — importando… <span class="small">${esc(ult.slice(0, 90))}</span>`;
+    if (st.estado === "ok"){ openSong(f.nombre); return; }
+    if (st.estado === "error"){ b.innerHTML = `<b>${esc(f.titulo)}</b> — <span style="color:#ff6b6b">falló la importación</span> <span class="small">${esc((st.log || []).slice(-3).join(" · ").slice(0, 200))}</span>`; b.disabled = false; return; }
+  }
+}
+const inicial = decodeURIComponent(location.hash.slice(1)).split("@")[0];
+inicial ? openSong(inicial) : pick();
+</script>
+</body>
+</html>
