@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))          # tools
 RAIZ = os.path.dirname(HERE)                                 # carpeta portátil
 NOMBRE = os.path.basename(RAIZ)
 # nombre corto para el zip y su carpeta: al «Extraer todo» del Explorador queda Descargas\<zip>\<carpeta>\… y cada letra cuenta
-CORTO = re.sub(r"\s*portable\s*", " ", NOMBRE, flags=re.I).strip() or NOMBRE
+CORTO = "Overplugged"
 
 # lo que va (lista blanca), relativo a la carpeta portátil
 CARPETAS_VACIAS = ["RELEASES", "Canciones", os.path.join("tools", "plantilla"), os.path.join("tools", "proyectos")]
@@ -98,7 +98,7 @@ def revisar(rels):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    # el zip lleva la versión completa (tools\VERSION.txt): «RBU Custom Songs v0.7.1.zip»; la carpeta de dentro, CORTO
+    # el zip lleva la versión completa (tools\VERSION.txt): «Overplugged v1.1.1.zip»; la carpeta de dentro, CORTO
     try: ver = open(os.path.join(HERE, "VERSION.txt"), encoding="utf-8").read().strip()
     except OSError: ver = ""
     nombre_zip = (re.sub(r"\s*v[\d.]+\s*$", "", CORTO) + " v" + ver) if ver else CORTO

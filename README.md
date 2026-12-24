@@ -1,4 +1,4 @@
-# 🎸 RBU Custom Songs
+# 🎸 Overplugged
 
 **English** · [Español](README.es.md)
 
@@ -14,10 +14,12 @@ another. Its song store is long gone, and it never let two people play the same 
 
 ![The game's main menu, with the MULTIJUGADOR row](docs/img/menu.jpg)
 
+> *Overplugged* used to be called **RBU Custom Songs**. It's the same project, and the old links still work.
+>
 > ⚠️ **The tool and the in-game screens are in Spanish for now.** This page gives the Spanish label next to each option,
 > so you can find your way around.
 
-**[⬇️ Download the latest version](https://github.com/mabifield/rbu-custom-songs/releases/latest)**
+**[⬇️ Download the latest version](https://github.com/mabifield/overplugged/releases/latest)**
 
 ---
 
@@ -42,6 +44,7 @@ another. Its song store is long gone, and it never let two people play the same 
 | **The game**, **European version (ULES01243)** | ✅ | ✅ |
 | **PPSSPP** (Windows, Steam Deck or Linux) | ✅ | To try them out |
 | **64-bit Windows 10 or 11** | | ✅ |
+| **At least one official DLC song** installed, on every console | ✅ For custom songs | ✅ |
 | **The "Constant Motion" DLC** (Dream Theater), used as a template | | ✅ |
 | **Internet** | | First time only |
 
@@ -52,18 +55,18 @@ another. Its song store is long gone, and it never let two people play the same 
 
 ## Installation
 
-The [download page](https://github.com/mabifield/rbu-custom-songs/releases/latest) has two files. Pick one depending on what you want to do:
+The [download page](https://github.com/mabifield/overplugged/releases/latest) has two files. Pick one depending on what you want to do:
 
 | File | Who it's for |
 |---|---|
-| `RBU-Custom-Songs-v….zip` | You want to **create songs**. This is the full tool, plugins included. |
+| `Overplugged-v….zip` | You want to **create songs**. This is the full tool, plugins included. |
 | `Plugins-PPSSPP-….zip` | You only want to **play**: songs someone gave you, multiplayer and practice. |
 
 ### A) The full tool (Windows)
 
 1. Right-click the `.zip` → **Properties** → tick **Unblock** → OK.
 2. Extract it to a **short** path, such as `C:\RBU`. Windows fails if the path gets too long.
-3. Open **`Abrir Rock Band Customs.bat`**. A page opens in your browser and checks whether your PC has everything it needs.
+3. Open **`Abrir Overplugged.bat`**. A page opens in your browser and checks whether your PC has everything it needs.
    If Windows shows a warning, click *More info* → *Run anyway*.
 
 Nothing gets installed: everything stays in that folder. The first time you import an audio file it downloads the
@@ -157,7 +160,7 @@ against each other (**VERSUS**).
 4. If the other player is missing a custom song, **it's sent automatically**. Afterwards they choose whether to keep it.
    Songs from the game and its DLC are not sent: both of you need to have them.
 
-![Splitting the instruments while a song is being received](docs/img/reparto.jpg)
+![Splitting the instruments, with COOP and VERSUS at the top](docs/img/reparto.jpg)
 
 **COOP or VERSUS** (the host switches with **L** and **R** on that screen)
 
@@ -167,6 +170,10 @@ against each other (**VERSUS**).
 | **If someone fails** (with *SIN FALLO* off) | The song ends for both | Whoever fails loses, and the other keeps playing |
 | **Solos** | The owner of the instrument plays them | Same, and the other player carries on with their own notes |
 | **At the end** | The team's score and what each of you contributed | Who won and why |
+
+| End of a COOP song | End of a VERSUS song |
+|---|---|
+| ![COOP summary with five diamond stars](docs/img/final-coop.jpg) | ![VERSUS summary showing the winner](docs/img/final-versus.jpg) |
 
 **Diamond stars** (COOP, Expert): beat the gold stars by 5 % and all five turn to diamond. They also show in the summary and,
 while you're connected, in the song list.
@@ -211,6 +218,9 @@ and it loops, with no way to lose. **SELECT** changes the section, and **START**
 - **The consoles can't find each other.** They must be on the same Wi-Fi. Guest networks often isolate devices from each
   other. On Windows, allow PPSSPP through the firewall.
 - **"No tienes esta canción"** (you don't have this song). It's a DLC song that one of you is missing.
+- **"Canción dañada"** (damaged song). Your copy is broken: accept, and it's deleted and downloaded again from the host.
+- **"Te falta un DLC oficial"** (you're missing an official DLC). The game only lists custom songs if that console has at least one
+  official DLC song installed.
 - **Extraction error.** Use a shorter folder (`C:\RBU`) or 7-Zip.
 - **The template can't be found.** The "Constant Motion" DLC is missing. The page tells you which file to copy and where.
 
@@ -229,9 +239,8 @@ modified.
 | `tools/` | The importer, the editor and the scripts that build the portable version |
 | `plugin/` | `rbcustoms` source code (C) |
 | `lab/` | Automated tests with PPSSPP |
-| `DISEÑO.md` | Technical diary with all the details (in Spanish) |
 
-The multiplayer code lives in [its own repository](https://github.com/mabifield/rbu-multiplayer).
+The multiplayer code lives in [its own repository](https://github.com/mabifield/overplugged-multiplayer).
 
 ## Licence and credits
 

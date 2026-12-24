@@ -1,4 +1,4 @@
-# 🎸 RBU Custom Songs
+# 🎸 Overplugged
 
 [English](README.md) · **Español**
 
@@ -15,7 +15,9 @@ le añade las dos cosas:
 
 ![El menú principal del juego, con la fila MULTIJUGADOR](docs/img/menu.jpg)
 
-**[⬇️ Descargar la última versión](https://github.com/mabifield/rbu-custom-songs/releases/latest)**
+> *Overplugged* se llamaba antes **RBU Custom Songs**. Es el mismo proyecto y los enlaces viejos siguen funcionando.
+
+**[⬇️ Descargar la última versión](https://github.com/mabifield/overplugged/releases/latest)**
 
 ---
 
@@ -40,6 +42,7 @@ le añade las dos cosas:
 | **El juego**, versión **europea (ULES01243)** | ✅ | ✅ |
 | **PPSSPP** (Windows, Steam Deck o Linux) | ✅ | Para probarlas |
 | **Windows 10 u 11 de 64 bits** | | ✅ |
+| **Al menos una canción DLC oficial** instalada, en cada consola | ✅ Para las customs | ✅ |
 | **El DLC «Constant Motion»** (Dream Theater), que sirve de plantilla | | ✅ |
 | **Internet** | | Solo la primera vez |
 
@@ -50,18 +53,18 @@ le añade las dos cosas:
 
 ## Instalación
 
-En la [página de descargas](https://github.com/mabifield/rbu-custom-songs/releases/latest) hay dos archivos. Elige según lo que quieras hacer:
+En la [página de descargas](https://github.com/mabifield/overplugged/releases/latest) hay dos archivos. Elige según lo que quieras hacer:
 
 | Archivo | Para quién |
 |---|---|
-| `RBU-Custom-Songs-v….zip` | Quieres **crear canciones**. Es la herramienta completa y ya trae los plugins. |
+| `Overplugged-v….zip` | Quieres **crear canciones**. Es la herramienta completa y ya trae los plugins. |
 | `Plugins-PPSSPP-….zip` | Solo quieres **jugar**: canciones que te han pasado, multijugador y práctica. |
 
 ### A) La herramienta completa (Windows)
 
 1. Clic derecho en el `.zip` → **Propiedades** → marca **Desbloquear** → Aceptar.
 2. Descomprímelo en una carpeta **corta**, por ejemplo `C:\RBU`. Si la ruta es muy larga, Windows da error.
-3. Abre **`Abrir Rock Band Customs.bat`**. Se abre una página en tu navegador que comprueba si tu PC lo tiene todo.
+3. Abre **`Abrir Overplugged.bat`**. Se abre una página en tu navegador que comprueba si tu PC lo tiene todo.
    Si Windows avisa, pulsa *Más información* → *Ejecutar de todas formas*.
 
 No se instala nada: todo va dentro de esa carpeta. La primera vez que importes un audio se descarga el separador de
@@ -154,7 +157,7 @@ contra otra (**VERSUS**).
 4. Si al otro le falta una canción custom, **se le envía sola**. Al acabar decide si se la queda. Las canciones del juego
    y los DLC no se envían: los tenéis que tener los dos.
 
-![El reparto de instrumentos, mientras se recibe una canción](docs/img/reparto.jpg)
+![El reparto de instrumentos, con COOP y VERSUS arriba](docs/img/reparto.jpg)
 
 **COOP o VERSUS** (lo cambia el anfitrión en el reparto, con **L** y **R**)
 
@@ -164,6 +167,10 @@ contra otra (**VERSUS**).
 | **Si alguien cae** (sin *SIN FALLO*) | Se acaba la canción para los dos | Quien cae, pierde, y el otro sigue tocando |
 | **Solos** | Los toca el dueño del instrumento | Igual, y el otro sigue con sus notas |
 | **Al terminar** | Los puntos del equipo y lo que ha puesto cada uno | Quién gana y por qué |
+
+| Final de COOP | Final de VERSUS |
+|---|---|
+| ![Resumen de COOP con cinco estrellas de diamante](docs/img/final-coop.jpg) | ![Resumen de VERSUS con el ganador](docs/img/final-versus.jpg) |
 
 **Estrellas de diamante** (COOP, en Experto): si pasáis un 5 % de las doradas, las cinco se vuelven de diamante. También salen
 en el resumen y, mientras estéis conectados, en la lista de canciones.
@@ -208,6 +215,8 @@ fallado) y se repite en bucle, sin poder perder. Con **SELECT** cambias de trozo
 - **Las consolas no se encuentran.** Tienen que estar en la misma Wi-Fi. Las redes «de invitados» suelen aislar los
   aparatos entre sí. En Windows, permite PPSSPP en el cortafuegos.
 - **«No tienes esta canción».** Es un DLC que le falta a tu compañero.
+- **«Canción dañada».** Tu copia está mal: acepta y se borra y se descarga otra vez del anfitrión.
+- **«Te falta un DLC oficial».** El juego solo enseña las customs si esa consola tiene instalada al menos una canción DLC oficial.
 - **Error al descomprimir.** Usa una carpeta más corta (`C:\RBU`) o 7-Zip.
 - **No encuentra la plantilla.** Falta el DLC «Constant Motion». La página te dice qué archivo copiar y adónde.
 
@@ -226,9 +235,8 @@ ningún archivo del juego.
 | `tools/` | El importador, el editor y lo que monta la versión portable |
 | `plugin/` | Código de `rbcustoms` (C) |
 | `lab/` | Pruebas automáticas con PPSSPP |
-| `DISEÑO.md` | Diario técnico, con todos los detalles |
 
-El código del multijugador está en [su propio repositorio](https://github.com/mabifield/rbu-multiplayer).
+El código del multijugador está en [su propio repositorio](https://github.com/mabifield/overplugged-multiplayer).
 
 ## Licencia y créditos
 

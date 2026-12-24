@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Editor RBU</title>
+<title>Overplugged</title>
 <style>
 :root{
   --bg:#0f121a; --panel:#171b28; --panel2:#1e2333; --rail:#131724; --line:#2a3044; --fg:#e6e8f0; --muted:#9aa1b8; --accent:#3d6be0;
@@ -440,8 +440,8 @@ body.jugando #instr,body.jugando #nivel,body.jugando #vistas,body.jugando #visJu
 </div>
 <div id="pick"><div class="home">
   <header class="hHead">
-    <div><h1>Canciones para Rock Band Unplugged</h1>
-      <div class="small">Importa una canción · retócala si quieres · pásala a PPSSPP <span id="hVer"></span></div></div>
+    <div><h1>Overplugged</h1>
+      <div class="small">Canciones para Rock Band Unplugged · Importa una canción · retócala si quieres · pásala a PPSSPP <span id="hVer"></span></div></div>
   </header>
 
   <section class="card hCard" id="hCheck">
@@ -1472,7 +1472,7 @@ async function iaGenerar(){
   try {
     const resp = await fetch("/api/ia_generar?n=" + encodeURIComponent(S.nombre), {method: "POST",
       body: JSON.stringify({proyecto: S.proyecto, inst, nivel, ms0, ms1, detalle: genDetalle()})});
-    if (resp.status === 404){ $("genInfo").innerHTML = "<b>El editor está abierto con una versión anterior.</b> Cierra la ventana negra del editor y vuelve a abrir «Abrir Rock Band Customs.bat» (guarda antes si tienes cambios)."; return; }
+    if (resp.status === 404){ $("genInfo").innerHTML = "<b>El editor está abierto con una versión anterior.</b> Cierra la ventana negra del editor y vuelve a abrir «Abrir Overplugged.bat» (guarda antes si tienes cambios)."; return; }
     const r = await resp.json();
     if (!r.ok){ $("genInfo").textContent = r.error || "No se pudo"; return; }
     snapshot();
@@ -1490,7 +1490,7 @@ async function iaGenerar(){
     draw();
   } catch (e){
     $("genInfo").innerHTML = (e instanceof TypeError)
-      ? "<b>No hay conexión con el programa:</b> la ventana negra del editor se ha cerrado o ha dado un error. Mira si en ella pone algo (si lo hay, mándamelo), ciérrala y vuelve a abrir «Abrir Rock Band Customs.bat». No cierres esta pestaña sin guardar: al volver a abrirlo podrás guardar."
+      ? "<b>No hay conexión con el programa:</b> la ventana negra del editor se ha cerrado o ha dado un error. Mira si en ella pone algo (si lo hay, mándamelo), ciérrala y vuelve a abrir «Abrir Overplugged.bat». No cierres esta pestaña sin guardar: al volver a abrirlo podrás guardar."
       : "Error: " + esc(String(e));
   }
   finally { $("iaGenerar").disabled = false; }

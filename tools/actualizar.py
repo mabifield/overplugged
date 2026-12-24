@@ -1,7 +1,7 @@
 """ACTUALIZAR la carpeta portátil SIN PERDER LO TUYO («Actualizar.bat», usuario 2026-11-30).
 
 Actualiza SIEMPRE la carpeta donde está «Actualizar.bat». Se arrastra encima el paquete nuevo:
-  * el .zip que te han pasado («RBU Custom Songs v0.7.x.zip»), o
+  * el .zip que te han pasado («Overplugged v1.1.1.zip»), o
   * la carpeta nueva ya descomprimida.
 Quien tenga una versión antigua (p. ej. la «v1.0», que no traía este .bat) copia «Actualizar.bat» dentro de su carpeta
 y arrastra encima el paquete nuevo: el .bat saca este programa del paquete (así se usa siempre el más reciente).
@@ -31,7 +31,7 @@ HF_DEMUCS = "/models--adefossez--HTDemucs-6s/"
 NUNCA = ["Canciones", "RELEASES", "tools/proyectos", "tools/plantilla", "tools/modelos_sep", "tools/gpu",
          "tools/ffmpeg", "tools/ajustes.json", "tools/gpu_comprobada.json", "tools/_respaldo", "tools/_pendiente"]
 CARPETAS_VACIAS = ["Canciones", "RELEASES", "tools/proyectos", "tools/plantilla"]
-BATS_VIEJOS = ["Editar canciones.bat",           # nombres de versiones anteriores (también ficheros que ya no van)
+BATS_VIEJOS = ["Abrir Rock Band Customs.bat", "Editar canciones.bat",           # nombres de versiones anteriores (también ficheros que ya no van)
                "MAIN PLUGIN/rbcustoms plugin (instalar una vez).zip", "MAIN PLUGIN/Multijugador (las dos Deck).zip"]
 ESTE_BAT = "Actualizar.bat"
 
@@ -96,7 +96,7 @@ class Paquete:
         else:
             raise ValueError("no encuentro eso")
         if not all(k in self.ficheros for k in ("tools/importar.py", "tools/editor.py")):
-            raise ValueError("no es un paquete de Rock Band Customs (le falta el programa)")
+            raise ValueError("no es un paquete de Overplugged (le falta el programa)")
 
     def crc(self, rel):
         t, c = self.ficheros[rel]
@@ -180,7 +180,7 @@ def restaurar(raiz, resp, nuevos):
 
 # ------------------------------------------------------------------------------------------ principal
 def actualizar(raiz, fuente):
-    print("ACTUALIZAR Rock Band Customs (tus canciones, proyectos y zips para la Deck no se tocan)\n")
+    print("ACTUALIZAR Overplugged (tus canciones, proyectos y zips para la Deck no se tocan)\n")
     if os.path.normcase(os.path.abspath(fuente)) == os.path.normcase(os.path.abspath(raiz)):
         print("Has arrastrado esta misma carpeta. Arrastra encima el ZIP nuevo (o la carpeta nueva descomprimida)."); return 1
     try:
@@ -292,7 +292,7 @@ def fin(raiz, resp, nuevos, v_nueva):
     tuyo = lo_tuyo(raiz)
     print(f"\nLISTO: actualizado a la versión {vtxt(v_nueva)}.")
     print(f"Tus cosas siguen ahí: {tuyo['proyectos']} canciones en el editor, {tuyo['zips']} zips en RELEASES.")
-    print("Ya puedes abrir «Abrir Rock Band Customs.bat» como siempre.")
+    print("Ya puedes abrir «Abrir Overplugged.bat» como siempre.")
     return 0
 
 
@@ -325,7 +325,7 @@ def main():
     a = ap.parse_args()
     raiz = os.path.abspath(a.carpeta)
     if not os.path.isdir(os.path.join(raiz, "tools")):
-        print("Esta carpeta no parece la de Rock Band Customs (no tiene «tools»)."); return 1
+        print("Esta carpeta no parece la de Overplugged (no tiene «tools»)."); return 1
     if a.comprobar:
         base_r = os.path.join(raiz, "tools", "_respaldo")
         resp = os.path.join(base_r, sorted(os.listdir(base_r))[-1])

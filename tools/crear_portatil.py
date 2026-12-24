@@ -86,13 +86,13 @@ rem EMPIEZA AQUÍ. Abre el programa en el navegador: comprobar el PC, importar c
 rem Deja esta ventana negra abierta mientras lo usas; ciérrala para salir.
 set "HF_HOME=%~dp0tools\hf"
 set HF_HUB_OFFLINE=1
-echo Abriendo Rock Band Customs en el navegador...
+echo Abriendo Overplugged en el navegador...
 echo Deja esta ventana abierta mientras lo usas. Para salir, cierrala.
 echo.
 "%~dp0tools\python\python.exe" "%~dp0tools\editor.py"
 pause
 """
-BAT_PRINCIPAL = "Abrir Rock Band Customs.bat"
+BAT_PRINCIPAL = "Abrir Overplugged.bat"
 # ACTUALIZAR (usuario, 2026-11-30): actualiza la carpeta DONDE ESTÁ con el paquete que se le arrastra (zip o carpeta).
 # El actualizador se saca del propio paquete (una carpeta antigua, p. ej. la «v1.0», no lo tiene): la primera orden es
 # un Python de una línea que lo copia a %TEMP% (si no está en el paquete, usa el de esta carpeta). Sin bloques ( ):
@@ -110,7 +110,7 @@ rem ¿Tienes una carpeta antigua que no trae este archivo? Copia este .bat DENTR
 set "R=%~dp0."
 set "PY=%~dp0tools\python\python.exe"
 set "UPD=%TEMP%\rbu_actualizar_%RANDOM%.py"
-if not exist "%PY%" echo Este archivo tiene que estar dentro de la carpeta de Rock Band Customs (junto a la carpeta tools).
+if not exist "%PY%" echo Este archivo tiene que estar dentro de la carpeta de Overplugged (junto a la carpeta tools).
 if not exist "%PY%" goto fin
 "%PY%" -I -c "import os,sys,shutil,zipfile;p,d,r=sys.argv[1:4];z=os.path.isfile(p) and zipfile.is_zipfile(p);n=[x for x in zipfile.ZipFile(p).namelist() if x.endswith('tools/actualizar.py')] if z else [];c=[x for x in ([os.path.join(p,'tools','actualizar.py')] if p and os.path.isdir(p) else [])+[os.path.join(r,'tools','actualizar.py')] if os.path.isfile(x)];open(d,'wb').write(zipfile.ZipFile(p).read(n[0])) if n else shutil.copyfile(c[0],d)" "%~1" "%UPD%" "%R%" 2>nul
 if errorlevel 1 echo No encuentro el actualizador en lo que has arrastrado. Arrastra encima el ZIP nuevo o la carpeta nueva.
@@ -128,13 +128,13 @@ pause
 if not exist "%~dp0tools\_pendiente\Actualizar.bat" rd /s /q "%~dp0tools\_pendiente" >nul 2>&1
 if exist "%~dp0tools\_pendiente\Actualizar.bat" move /y "%~dp0tools\_pendiente\Actualizar.bat" "%~f0" >nul & rd /s /q "%~dp0tools\_pendiente" >nul 2>&1 & exit /b
 """
-BATS_VIEJOS = ["Editar canciones.bat",         # nombres de versiones anteriores: se borran al actualizar
+BATS_VIEJOS = ["Abrir Rock Band Customs.bat", "Editar canciones.bat",         # nombres de versiones anteriores: se borran al actualizar
                "MAIN PLUGIN/rbcustoms plugin (instalar una vez).zip", "MAIN PLUGIN/Multijugador (las dos Deck).zip"]
-LEEME = """CANCIONES PARA ROCK BAND UNPLUGGED (PSP, EUR ULES01243) — versión portátil
+LEEME = """OVERPLUGGED — canciones y multijugador para Rock Band Unplugged (PSP, EUR ULES01243)
 ===========================================================================
 
 EN TRES PASOS
-  1. Doble clic en «Abrir Rock Band Customs.bat». Se abre en el navegador y comprueba tu PC.
+  1. Doble clic en «Abrir Overplugged.bat». Se abre en el navegador y comprueba tu PC.
   2. Arrastra a la página una canción: un mp3 (o ogg, flac, wav), la carpeta de una canción de Clone Hero /
      Rock Band, o un paquete de Rock Band 3. Espera a que termine (unos minutos).
   3. «Pasar a PPSSPP»: copia el plugin y las canciones a PPSSPP de este PC. Si juegas en la Steam Deck o en
@@ -188,7 +188,7 @@ DETALLES
   «Artista - Título.mp3», porque de ahí salen el artista y el título en el juego.
 
 PASÁRSELO A OTRA PERSONA
-  Doble clic en «Preparar para compartir.bat»: crea, junto a esta carpeta, «RBU Custom Songs v1.1.zip» con solo
+  Doble clic en «Preparar para compartir.bat»: crea, junto a esta carpeta, «Overplugged v1.1.1.zip» con solo
   el programa. NO lleva tus canciones, ni la plantilla de tu DLC, ni lo descargado para tu tarjeta gráfica (cada
   PC descarga lo suyo). No pases la carpeta tal cual: llevaría todo eso.
   Las canciones terminadas (los zips de RELEASES) se pueden pasar aparte a quien tenga el juego.
@@ -300,7 +300,7 @@ def main():
     dst = os.path.join(DEST, "MAIN PLUGIN", I.PLUGIN_NOMBRE)
     with zipfile.ZipFile(multi) as zi, zipfile.ZipFile(dst + ".tmp", "w", zipfile.ZIP_DEFLATED) as zo:
         nombres = [n for n in zi.namelist() if n.startswith("PSP/") and not n.endswith("/")]
-        for falta in ("PSP/PLUGINS/rbcustoms/rbcustoms.prx", "PSP/PLUGINS/rbmulti/rbmulti.prx"):
+        for falta in ("PSP/PLUGINS/rbcustoms/rbcustoms.prx", "PSP/PLUGINS/rbmulti/rbmulti.prx", "PSP/PLUGINS/rbmulti/intro.snd"):
             if falta not in nombres: raise SystemExit(f"el zip del multijugador no trae {falta}")
         for n in nombres: zo.writestr(n, zi.read(n))
     if os.path.exists(I.PLUGIN_ZIP) and zipfile.ZipFile(I.PLUGIN_ZIP).read("PSP/PLUGINS/rbcustoms/rbcustoms.prx") \

@@ -1022,7 +1022,7 @@ LEEME_MULTI = """
 LEEME_DECK = """CÓMO PASAR LAS CANCIONES A PPSSPP (Rock Band Unplugged EUR, ULES01243) — en PC, Steam Deck o Android
 =========================================================================================================
 
-SI PPSSPP ESTÁ EN ESTE MISMO PC: no hace falta nada de esto. Abre «Abrir Rock Band Customs.bat» y usa
+SI PPSSPP ESTÁ EN ESTE MISMO PC: no hace falta nada de esto. Abre «Abrir Overplugged.bat» y usa
 «3 · Pasar a PPSSPP»: copia el plugin y las canciones solo.
 
 SI JUEGAS EN OTRO SITIO (Steam Deck, Android, otro PC): solo se copian el plugin y los .zip de las canciones
@@ -1165,7 +1165,7 @@ def importar_desde_juego(src, a, inf, t0):
                "estado": estado, "avisos": inf.avisos, "errores": inf.errores, "desde_juego": True},
               open(os.path.join(work, "importacion.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"\n{'=' * 60}\n{estado}: {nombre}  ->  {zpath}\nInforme: {os.path.join(work, 'INFORME.txt')}\n"
-          "Para retocarla o pasarla a PPSSPP: «Abrir Rock Band Customs.bat»")
+          "Para retocarla o pasarla a PPSSPP: «Abrir Overplugged.bat»")
     return 1 if inf.errores else 0
 
 
@@ -1511,7 +1511,7 @@ def main():
                "separado_con_demucs": separadas}, open(os.path.join(work, "importacion.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
     print(f"\n{'=' * 60}\n{estado}: {nombre}  ->  {zpath}\nInforme: {os.path.join(work, 'INFORME.txt')}\n"
-          "Para retocarla o pasarla a PPSSPP: «Abrir Rock Band Customs.bat»")
+          "Para retocarla o pasarla a PPSSPP: «Abrir Overplugged.bat»")
     return 1 if inf.errores else 0
 
 

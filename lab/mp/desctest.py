@@ -1,21 +1,19 @@
 """Descarga de customs entre dos PPSSPP. desctest.py <salida>"""
 import sys, os, time, zlib, hashlib, shutil, subprocess
 B = r"E:\Claude Code\RockBandModded\CUSTOMS\lab\mp"
-src = open(B + r"\mptest.py", encoding="utf-8").read()
 OUTD = sys.argv[1]
-sys.argv = ["x", OUTD, "0", "0"]
-exec(src[:src.index("a=C(1);")])          # clase C, until, log…
-PH.append('KEEP')
+exec(open(B + r"\comun.py", encoding="utf-8").read())          # clase C, until, log… (oculto y mudo)
 M1 = B + r"\p1\memstick\PSP\GAME\ULES01243\MUSIC"
 M2 = B + r"\p2\memstick\PSP\GAME\ULES01243\MUSIC"
 H = lambda n: zlib.crc32(n.encode())
 
 
 def md(d):
-    if not os.path.isdir(d): return None
-    h = hashlib.md5()
-    for f in sorted(os.listdir(d)): h.update(f.encode()); h.update(open(d + "\\" + f, 'rb').read())
-    return h.hexdigest()[:10]
+    try:
+        h = hashlib.md5()
+        for f in sorted(os.listdir(d)): h.update(f.encode()); h.update(open(d + "\\" + f, 'rb').read())
+        return h.hexdigest()[:10]
+    except FileNotFoundError: return None          # no está, o el plugin la está cambiando de nombre ahora mismo
 
 
 def ls(): return [x for x in os.listdir(M2) if x.startswith(("TMP_", "COPIA_")) or x in ("ZROSE", "ZWELCOMETOTHEFAMILY")]

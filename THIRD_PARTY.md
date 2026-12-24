@@ -26,6 +26,9 @@ included: they are downloaded the first time you import a song.
 The licence of atracdenc (LGPL 2.1) is next to it, in `tools/atracdenc/LICENSE`. The on-screen text of the `rbmulti` plugin uses
 [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic), under the SIL Open Font License 1.1.
 
+The start screen sound of `rbmulti` (`intro.snd`) uses "439280 schots angry-tiger.wav" by schots (CC0), and "Thunder and
+rain on a v.ogg" and "Rain thunder and birds.ogg" (public domain), all from Wikimedia Commons.
+
 ## The game
 
 *Rock Band Unplugged*, its songs, charts and artwork (including what appears in the screenshots) belong to their owners.
