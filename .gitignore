@@ -3,7 +3,6 @@
 /*
 !/.gitignore
 !/README.md
-!/DISEÑO.md
 !/plugin/
 !/tools/
 !/lab/
@@ -38,3 +37,5 @@ __pycache__/
 /lab/mp/desctest_antes_menu.py
 
 !/.gitattributes
+!/LICENSE
+!/THIRD_PARTY.md

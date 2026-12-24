@@ -1,224 +1,249 @@
 # 🎸 RBU Custom Songs
 
-**Tus propias canciones, un editor de partituras y multijugador para *Rock Band Unplugged* (PSP), en PPSSPP.**
+**English** · [Español](README.es.md)
 
-*Rock Band Unplugged* salió para PSP en 2009: tocas tú solo la batería, el bajo, la guitarra y la voz, saltando de uno a
-otro. Su tienda de canciones ya no existe y nunca tuvo multijugador para tocar la misma canción a la vez. Este proyecto
-le añade las dos cosas:
+**Your own songs, a chart editor and multiplayer for *Rock Band Unplugged* (PSP), on PPSSPP.**
 
-- 🎵 **Canciones nuevas:** arrastras un mp3 y el programa escribe la partitura de los cuatro instrumentos.
-- ✏️ **Un editor** para retocar esa partitura, o hacerla entera a mano.
-- 🎮 **Multijugador para dos** en la red de casa, dentro del menú del propio juego.
-- 🔁 **Modo práctica:** repite en bucle el trozo que se te atraganta.
+*Rock Band Unplugged* came out on PSP in 2009: you play drums, bass, guitar and vocals on your own, jumping from one to
+another. Its song store is long gone, and it never let two people play the same song together. This project adds both:
 
-![El menú principal del juego, con la fila MULTIJUGADOR](docs/img/menu.jpg)
+- 🎵 **New songs:** drop in an mp3 and the program writes the chart for all four instruments.
+- ✏️ **An editor** to polish that chart, or write one from scratch.
+- 🎮 **Two-player multiplayer**, as a team (**COOP**) or against each other (**VERSUS**), over your home network, inside the game's own menu.
+- 🔁 **Practice mode:** loop the part that keeps beating you.
 
-> **In English:** custom songs (from any mp3), a chart editor and two-player LAN multiplayer for *Rock Band Unplugged*
-> (PSP, European version ULES01243) on the PPSSPP emulator. The tool and the in-game screens are in Spanish for now.
+![The game's main menu, with the MULTIJUGADOR row](docs/img/menu.jpg)
 
-**[⬇️ Descargar la última versión](https://github.com/mabifield/rbu-custom-songs/releases/latest)**
+> ⚠️ **The tool and the in-game screens are in Spanish for now.** This page gives the Spanish label next to each option,
+> so you can find your way around.
+
+**[⬇️ Download the latest version](https://github.com/mabifield/rbu-custom-songs/releases/latest)**
 
 ---
 
-## Índice
+## Contents
 
-- [Qué necesitas](#qué-necesitas)
-- [Instalación](#instalación)
-- [Tu primera canción](#tu-primera-canción)
-- [El importador](#el-importador)
-- [El editor](#el-editor)
-- [El multijugador](#el-multijugador)
-- [El modo práctica](#el-modo-práctica)
-- [Problemas habituales](#problemas-habituales)
-- [Cómo funciona por dentro](#cómo-funciona-por-dentro)
-- [Aviso](#aviso)
+- [What you need](#what-you-need)
+- [Installation](#installation)
+- [Your first song](#your-first-song)
+- [The importer](#the-importer)
+- [The editor](#the-editor)
+- [Multiplayer](#multiplayer)
+- [Practice mode](#practice-mode)
+- [Troubleshooting](#troubleshooting)
+- [How it works](#how-it-works)
+- [Licence and credits](#licence-and-credits)
+- [Disclaimer](#disclaimer)
 
-## Qué necesitas
+## What you need
 
-| | Para tocar | Para crear canciones |
+| | To play | To create songs |
 |---|---|---|
-| **El juego**, versión **europea (ULES01243)** | ✅ | ✅ |
-| **PPSSPP** (Windows, Steam Deck o Linux) | ✅ | Para probarlas |
-| **Windows 10 u 11 de 64 bits** | | ✅ |
-| **El DLC «Constant Motion»** (Dream Theater), que sirve de plantilla | | ✅ |
-| **Internet** | | Solo la primera vez |
+| **The game**, **European version (ULES01243)** | ✅ | ✅ |
+| **PPSSPP** (Windows, Steam Deck or Linux) | ✅ | To try them out |
+| **64-bit Windows 10 or 11** | | ✅ |
+| **The "Constant Motion" DLC** (Dream Theater), used as a template | | ✅ |
+| **Internet** | | First time only |
 
-- **Aquí no hay ni juego ni canciones.** Tienes que poner los tuyos.
-- Con otras versiones, como la americana, **no** funciona.
-- La tarjeta gráfica es opcional, pero se nota mucho: 1-2 minutos por canción en vez de 20-30.
-- En Android se pueden copiar las canciones a mano, pero está sin probar a fondo.
+- **There is no game and no music here.** You have to bring your own.
+- Other versions, such as the American one, do **not** work.
+- A graphics card is optional but makes a big difference: 1-2 minutes per song instead of 20-30.
+- On Android you can copy songs over by hand, but this hasn't been tested thoroughly.
 
-## Instalación
+## Installation
 
-En la [página de descargas](https://github.com/mabifield/rbu-custom-songs/releases/latest) hay dos archivos. Elige según lo que quieras hacer:
+The [download page](https://github.com/mabifield/rbu-custom-songs/releases/latest) has two files. Pick one depending on what you want to do:
 
-| Archivo | Para quién |
+| File | Who it's for |
 |---|---|
-| `RBU-Custom-Songs-v….zip` | Quieres **crear canciones**. Es la herramienta completa y ya trae los plugins. |
-| `Plugins-PPSSPP-….zip` | Solo quieres **jugar**: canciones que te han pasado, multijugador y práctica. |
+| `RBU-Custom-Songs-v….zip` | You want to **create songs**. This is the full tool, plugins included. |
+| `Plugins-PPSSPP-….zip` | You only want to **play**: songs someone gave you, multiplayer and practice. |
 
-### A) La herramienta completa (Windows)
+### A) The full tool (Windows)
 
-1. Clic derecho en el `.zip` → **Propiedades** → marca **Desbloquear** → Aceptar.
-2. Descomprímelo en una carpeta **corta**, por ejemplo `C:\RBU`. Si la ruta es muy larga, Windows da error.
-3. Abre **`Abrir Rock Band Customs.bat`**. Se abre una página en tu navegador que comprueba si tu PC lo tiene todo.
-   Si Windows avisa, pulsa *Más información* → *Ejecutar de todas formas*.
+1. Right-click the `.zip` → **Properties** → tick **Unblock** → OK.
+2. Extract it to a **short** path, such as `C:\RBU`. Windows fails if the path gets too long.
+3. Open **`Abrir Rock Band Customs.bat`**. A page opens in your browser and checks whether your PC has everything it needs.
+   If Windows shows a warning, click *More info* → *Run anyway*.
 
-No se instala nada: todo va dentro de esa carpeta. La primera vez que importes un audio se descarga el separador de
-instrumentos (~700 MB) y, si tu tarjeta gráfica sirve, lo necesario para usarla (1-2,5 GB).
+Nothing gets installed: everything stays in that folder. The first time you import an audio file it downloads the
+instrument separator (~700 MB) and, if your graphics card is supported, what it needs to use it (1-2.5 GB).
 
-### B) Solo los plugins (Steam Deck, Linux u otro PC)
+### B) Just the plugins (Steam Deck, Linux or another PC)
 
-1. Descomprime el `.zip` y **cierra PPSSPP**.
-2. Ejecuta el instalador:
-   - **Windows:** doble clic en `Instalar en Windows.bat`.
-   - **Steam Deck o Linux:** en el modo Escritorio, clic derecho en `Instalar en Steam Deck o Linux.sh` →
-     *Ejecutar en Konsole*. También vale `bash "Instalar en Steam Deck o Linux.sh"` en una terminal.
-3. Abre el juego. Si en el menú principal pone **MULTIJUGADOR** donde estaba la tienda, ya está.
+1. Extract the `.zip` and **close PPSSPP**.
+2. Run the installer:
+   - **Windows:** double-click `Instalar en Windows.bat`.
+   - **Steam Deck or Linux:** in Desktop Mode, right-click `Instalar en Steam Deck o Linux.sh` → *Run in Konsole*. You can
+     also run `bash "Instalar en Steam Deck o Linux.sh"` in a terminal.
+3. Start the game. If the main menu says **MULTIJUGADOR** where the store used to be, you're all set.
 
-El instalador copia los plugins y activa en PPSSPP los plugins y la red. Para hacerlo a mano, descomprime
-`Plugins (instalar una vez).zip` en la carpeta *memstick* de PPSSPP y activa *Ajustes → Sistema → Plugins* y
-*Ajustes → Redes → Habilitar redes/WLAN*.
+The installer copies the plugins and turns on plugins and networking in PPSSPP. To do it by hand, extract
+`Plugins (instalar una vez).zip` into PPSSPP's *memstick* folder and enable *Settings → System → Enable plugins* and
+*Settings → Networking → Enable networking/WLAN*.
 
-### Actualizar
+### Updating
 
-Cierra el programa y arrastra el `.zip` nuevo encima de **`Actualizar.bat`**. Tus canciones y proyectos se conservan. En
-las consolas, vuelve a ejecutar el instalador de los plugins.
+Close the program and drag the new `.zip` onto **`Actualizar.bat`**. Your songs and projects are kept. On your consoles,
+run the plugin installer again.
 
-## Tu primera canción
+## Your first song
 
-1. Llama al archivo **`Artista - Título.mp3`**: de ahí salen los nombres que verás en el juego.
-2. Arrástralo a la página y espera a que termine.
-3. Si quieres, ábrela en el editor y retócala.
-4. Pulsa **Pasar a PPSSPP**. Si juegas en otro aparato, descomprime en su *memstick* el `.zip` de la canción, que está
-   en la carpeta `RELEASES`.
-5. Arranca el juego desde el menú, **no desde un estado guardado**. La canción sale en la lista, con un icono «C».
+1. Name the file **`Artist - Title.mp3`**: that's where the names shown in the game come from.
+2. Drag it onto the page and wait for it to finish.
+3. If you like, open it in the editor and polish it.
+4. Click **Pasar a PPSSPP** (send to PPSSPP). If you play on another device, extract the song's `.zip`, found in the
+   `RELEASES` folder, into its *memstick*.
+5. Start the game from the menu, **not from a save state**. The song shows up in the list with a "C" icon.
 
-Para quitar una canción, borra su carpeta `PSP/GAME/ULES01243/MUSIC/Z<NOMBRE>`.
+To remove a song, delete its `PSP/GAME/ULES01243/MUSIC/Z<NAME>` folder.
 
-## El importador
+## The importer
 
-![La página para importar canciones](docs/img/importador.jpg)
+![The song import page](docs/img/importador.jpg)
 
-Convierte una canción en algo que el juego entiende. Acepta:
+It turns a song into something the game understands. It accepts:
 
-- **Un audio suelto** (mp3, ogg, flac, wav): separa los instrumentos y escribe la partitura escuchándolos.
-- **Una canción de Clone Hero o Rock Band** (carpeta con `notes.chart` o `notes.mid`): usa su partitura. Si le falta un
-  instrumento, lo escribe el programa.
-- **Un paquete de Rock Band 3** (`rb3con`).
-- **Una canción ya hecha para este juego**, para poder editarla.
+- **A plain audio file** (mp3, ogg, flac, wav): it separates the instruments and writes the chart by listening to them.
+- **A Clone Hero or Rock Band song** (a folder with `notes.chart` or `notes.mid`): it uses that chart. If an instrument is
+  missing, the program writes it.
+- **A Rock Band 3 package** (`rb3con`).
+- **A song already made for this game**, so you can edit it.
 
-Crea las cuatro dificultades (Fácil, Medio, Difícil y Experto) y la vista previa de la lista. Lo que puedes ajustar:
+It creates all four difficulties (Easy, Medium, Hard and Expert) and the preview clip for the song list. You can adjust:
 
-| Opción | Para qué sirve |
+| Option | What it does |
 |---|---|
-| **Separar instrumentos** | *Preciso* (RoFormer) suena mejor. *Rápido* (Demucs) tarda ~2 min en cualquier PC, pero la guitarra sale peor. |
-| **Exigencia** | Cuántas notas pone. `1` es lo normal, `1,2` pone menos (va bien con metal) y `0,8` pone más. |
-| **Dificultad de cada pista** | Más sencilla o más completa, instrumento por instrumento. |
-| **Uso del procesador** | Bájalo si el PC se calienta mucho. |
+| **Separar instrumentos** (separation) | *Preciso* (RoFormer) sounds better. *Rápido* (Demucs) takes ~2 min on any PC, but the guitar comes out worse. |
+| **Exigencia** (strictness) | How many notes you get. `1` is the default, `1,2` gives fewer (good for metal) and `0,8` gives more. |
+| **Dificultad de cada pista** (track difficulty) | Simpler or fuller, instrument by instrument. |
+| **Uso del procesador** (CPU usage) | Lower it if your PC runs too hot. |
 
-La partitura automática es un buen punto de partida, **no es perfecta**. Para eso está el editor.
+The automatic chart is a good starting point, but it's **not perfect**. That's what the editor is for.
 
-## El editor
+## The editor
 
-![El editor con la vista de autopista](docs/img/editor-autopista.jpg)
+![The editor in highway view](docs/img/editor-autopista.jpg)
 
-Se abre en el navegador al hacer clic en una de tus canciones. Al guardar, deja la canción lista para el juego.
+It opens in your browser when you click one of your songs. When you save, the song is ready for the game.
 
-- **Tres vistas:** plana, autopista (con la misma cámara y velocidad que el juego) y multipista.
-- **Notas:** clic para poner, arrastrar para mover o alargar, clic derecho para borrar. Con deshacer, copiar y pegar.
-- **Cantidad y variedad:** quita las notas menos importantes o cambia los botones repetidos con una barra.
-- **Generar:** vuelve a escribir una pista, o trae una de otra partitura (por ejemplo, el piano a la guitarra).
-- **Modo rápido:** graba las notas tocando al ritmo, con el teclado (`E R I O`) o con un mando.
-- **Solos y efectos:** marca los solos y pon los efectos de pantalla del juego donde quieras.
-- **Canción:** título, artista, género, dificultad de la lista, vista previa y volumen.
+- **Three views:** flat, highway (same camera and speed as the game) and multitrack.
+- **Notes:** click to place, drag to move or stretch, right-click to delete. With undo, copy and paste.
+- **Amount and variety:** one slider removes the least important notes, another changes repeated buttons.
+- **Generate** (*Generar*): write a track again, or bring one in from another chart (the piano onto guitar, for example).
+- **Fast mode** (*Modo rápido*): record notes by playing along, with the keyboard (`E R I O`) or a controller.
+- **Play mode** (*Jugar*, `J`): try the track with your keyboard or a controller and get a score from 0 to 100.
+- **Animated help:** rest the mouse on an option and a short animation shows what it does.
+- **Solos and effects:** mark the solos and place the game's screen effects wherever you like.
+- **Song** (*Canción*): title, artist, genre, list difficulty, preview and volume.
 
-![El editor con la vista multipista](docs/img/editor-multipista.jpg)
+![The editor in multitrack view](docs/img/editor-multipista.jpg)
 
-Los atajos están en la pestaña **Atajos** del propio editor. Los que más vas a usar: `Espacio` (reproducir), `V` (cambiar
-de vista), `Ctrl+Z` (deshacer) y `Ctrl+S` (guardar).
+The shortcuts are listed in the editor's **Atajos** tab. The ones you'll use most: `Space` (play), `V` (change view),
+`Ctrl+Z` (undo) and `Ctrl+S` (save).
 
-## El multijugador
+## Multiplayer
 
-Dos personas tocan la misma canción a la vez, cada una con sus instrumentos y en su consola.
+Two people play the same song at the same time, each with their own instruments on their own console: as a team (**COOP**) or
+against each other (**VERSUS**).
 
-**Para empezar**
+**Getting started**
 
-1. Las dos consolas necesitan los plugins, a ser posible **de la misma versión**, y estar en la **misma red Wi-Fi**. No
-   hay que escribir ninguna IP. Por internet no funciona.
-2. En el menú principal: **MULTIJUGADOR**. Uno elige **CREAR PARTIDA** y el otro **UNIRSE A UNA PARTIDA**.
-3. El anfitrión elige canción y dificultad, y os repartís los instrumentos.
-4. Si al otro le falta una canción custom, **se le envía sola**. Al acabar decide si se la queda. Las canciones del juego
-   y los DLC no se envían: los tenéis que tener los dos.
+1. Both consoles need **the same version** of the plugins (1.1 doesn't connect with 1.0) and must be on the **same Wi-Fi network**. There are no IP
+   addresses to type in. It doesn't work over the internet.
+2. In the main menu choose **MULTIJUGADOR**. One player picks **CREAR PARTIDA** (create game) and the other
+   **UNIRSE A UNA PARTIDA** (join game).
+3. The host picks the song and difficulty, and you split the instruments between you.
+4. If the other player is missing a custom song, **it's sent automatically**. Afterwards they choose whether to keep it.
+   Songs from the game and its DLC are not sent: both of you need to have them.
 
-![El reparto de instrumentos, mientras se recibe una canción](docs/img/reparto.jpg)
+![Splitting the instruments while a song is being received](docs/img/reparto.jpg)
 
-**Lo que podéis elegir en el reparto**
+**COOP or VERSUS** (the host switches with **L** and **R** on that screen)
 
-| Opción | Qué hace |
+| | COOP | VERSUS |
+|---|---|---|
+| **Score, multiplier and stars** | Shared: if one of you slips, you both lose the streak | Each player has their own |
+| **If someone fails** (with *SIN FALLO* off) | The song ends for both | Whoever fails loses, and the other keeps playing |
+| **Solos** | The owner of the instrument plays them | Same, and the other player carries on with their own notes |
+| **At the end** | The team's score and what each of you contributed | Who won and why |
+
+**Diamond stars** (COOP, Expert): beat the gold stars by 5 % and all five turn to diamond. They also show in the summary and,
+while you're connected, in the song list.
+
+**What else you can choose on that screen**
+
+| Option | What it does |
 |---|---|
-| **Modo normal** | Como el juego de siempre, a medias. Con *SIN FALLO* no se puede perder. |
-| **Calentamiento** | Sin frases: tocáis todas vuestras notas. No se puede perder. |
-| **Supervivencia** | Se puede perder, y podéis saltar a cualquier instrumento que esté libre. |
-| **Duelo de solos** | En los solos tocáis los dos lo mismo, y gana el de mayor porcentaje. |
-| **Caos** | Cada poco sale un efecto al azar: niebla, turbo, botones del revés, una bomba que os vais pasando… |
-| **Setlist por turnos** | Una canción la elige uno y la siguiente, el otro. |
+| **Modo normal** (normal) | The usual game, shared between two. With *SIN FALLO* (no fail) you can't lose. |
+| **Calentamiento** (warm-up) | No phrases: you both play all of your notes. You can't lose. |
+| **Supervivencia** (survival) | COOP only. You can lose, and you can jump to any instrument that is free. |
+| **Duelo de solos** (solo duel) | You both play the same solos, and the higher percentage wins. |
+| **Caos** (chaos) | A random effect every so often: fog, turbo, reversed buttons, a bomb you pass back and forth… |
+| **Setlist por turnos** (taking turns) | One of you picks a song, then the other picks the next. |
 
-**Mientras tocáis**
+**While you play**
 
-![El panel de ayuda de SELECT](docs/img/ayuda.jpg)
+![The SELECT help panel](docs/img/ayuda.jpg)
 
-Toca **SELECT** y elige con la cruceta:
+In COOP, tap **SELECT** and choose with the D-pad (in VERSUS it only shows the score):
 
-- **►** cambiaros los instrumentos.
-- **▼** darle parte de tu éxtasis.
-- **◄** cuenta atrás para activar el éxtasis a la vez. Con el multiplicador al máximo, vale **×20**.
-- **▲** pedir socorro.
+- **►** swap instruments.
+- **▼** give your partner some of your overdrive (*éxtasis*).
+- **◄** count down to activate overdrive together. At full multiplier, it's worth **×20**.
+- **▲** call for help.
 
-**START** pausa a los dos. En la pausa también puedes cambiar tus controles. Al terminar sale un resumen con los puntos,
-los aciertos y el MVP.
+**START** pauses both players. You can also change your controls from the pause menu. At the end you get a summary with the
+score and accuracy.
 
-## El modo práctica
+## Practice mode
 
-![El panel del modo práctica](docs/img/practica.jpg)
+![The practice mode panel](docs/img/practica.jpg)
 
-Si fallas una canción jugando solo, elige **PRÁCTICA** en esa misma pantalla. Escoge el trozo (por defecto, donde has
-fallado) y se repite en bucle, sin poder perder. Con **SELECT** cambias de trozo, y con **START** sales desde ese panel.
+If you fail a song in single player, choose **PRÁCTICA** on that same screen. Pick a section (by default, where you failed)
+and it loops, with no way to lose. **SELECT** changes the section, and **START** exits from that panel.
 
-## Problemas habituales
+## Troubleshooting
 
-- **No sale la fila MULTIJUGADOR.** Activa *Plugins* en PPSSPP, comprueba que el juego es el europeo y arráncalo desde
-  cero, sin cargar un estado guardado.
-- **La canción no sale en la lista.** Su carpeta `Z…` tiene que estar en `PSP/GAME/ULES01243/MUSIC`.
-- **Las consolas no se encuentran.** Tienen que estar en la misma Wi-Fi. Las redes «de invitados» suelen aislar los
-  aparatos entre sí. En Windows, permite PPSSPP en el cortafuegos.
-- **«No tienes esta canción».** Es un DLC que le falta a tu compañero.
-- **Error al descomprimir.** Usa una carpeta más corta (`C:\RBU`) o 7-Zip.
-- **No encuentra la plantilla.** Falta el DLC «Constant Motion». La página te dice qué archivo copiar y adónde.
+- **There's no MULTIJUGADOR row.** Enable *plugins* in PPSSPP, check that your game is the European version and start it
+  fresh, without loading a save state.
+- **The song isn't in the list.** Its `Z…` folder must be inside `PSP/GAME/ULES01243/MUSIC`.
+- **The consoles can't find each other.** They must be on the same Wi-Fi. Guest networks often isolate devices from each
+  other. On Windows, allow PPSSPP through the firewall.
+- **"No tienes esta canción"** (you don't have this song). It's a DLC song that one of you is missing.
+- **Extraction error.** Use a shorter folder (`C:\RBU`) or 7-Zip.
+- **The template can't be found.** The "Constant Motion" DLC is missing. The page tells you which file to copy and where.
 
-## Cómo funciona por dentro
+## How it works
 
-1. **Separar:** la canción se divide en batería, bajo, guitarra y voz.
-2. **Transcribir:** un modelo entrenado con las partituras del propio juego decide dónde va cada nota.
-3. **Adaptar:** se reparte en cuatro botones y cuatro dificultades, con los límites de las canciones oficiales.
-4. **Compilar:** se generan los archivos que lee el juego.
+1. **Separate:** the song is split into drums, bass, guitar and vocals.
+2. **Transcribe:** a model trained on the game's own charts decides where each note goes.
+3. **Adapt:** the notes are spread over four buttons and four difficulties, within the limits of the official songs.
+4. **Compile:** the files the game reads are generated.
 
-En PPSSPP, el plugin `rbcustoms` carga las canciones y `rbmulti` pone el multijugador y la práctica. No se modifica
-ningún archivo del juego.
+In PPSSPP, the `rbcustoms` plugin loads the songs and `rbmulti` provides multiplayer and practice. No game files are
+modified.
 
-| Carpeta | Contenido |
+| Folder | Contents |
 |---|---|
-| `tools/` | El importador, el editor y lo que monta la versión portable |
-| `plugin/` | Código de `rbcustoms` (C) |
-| `lab/` | Pruebas automáticas con PPSSPP |
-| `DISEÑO.md` | Diario técnico, con todos los detalles |
+| `tools/` | The importer, the editor and the scripts that build the portable version |
+| `plugin/` | `rbcustoms` source code (C) |
+| `lab/` | Automated tests with PPSSPP |
+| `DISEÑO.md` | Technical diary with all the details (in Spanish) |
 
-El código del multijugador está en [su propio repositorio](https://github.com/mabifield/rbu-multiplayer).
+The multiplayer code lives in [its own repository](https://github.com/mabifield/rbu-multiplayer).
 
-## Aviso
+## Licence and credits
 
-Proyecto de aficionados, sin ánimo de lucro y sin relación con Harmonix, MTV Games, Electronic Arts, Sony ni PPSSPP.
-*Rock Band* es una marca de sus dueños. No se incluyen el juego, sus DLC ni canciones. Usa tus propias copias y
-música que tengas derecho a usar.
+The original code is under the [MIT licence](LICENSE). Thanks to **maodus**, whose
+[UnpluggedDeluxe](https://github.com/maodus/UnpluggedDeluxe), [ATMTool](https://github.com/maodus/ATMTool) and
+[mid2rbu](https://github.com/maodus/mid2rbu) opened the way for custom songs in this game. What the licence doesn't cover is
+listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Hecho con ayuda de IA (Claude).
+## Disclaimer
+
+A non-profit fan project, not affiliated with Harmonix, MTV Games, Electronic Arts, Sony or PPSSPP. *Rock Band* is a
+trademark of its owners. The game, its DLC and songs are not included. Use your own copies, and music you have the right to
+use.
+
+Made with the help of AI (Claude).

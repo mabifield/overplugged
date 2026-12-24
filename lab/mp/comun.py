@@ -4,6 +4,20 @@ B=r"E:\Claude Code\RockBandModded\CUSTOMS\lab\mp"
 _s=open(B+r"\mptest.py",encoding="utf-8").read(); _a=sys.argv; sys.argv=["x",OUTD,"0","0"]
 exec(_s[:_s.index("a=C(1);")]); sys.argv=_a
 PH.append("KEEP")
+# SIEMPRE oculto y mudo (una prueba asustó al usuario a todo volumen): escritorio oculto y ajustes de contra_pc.py, que se reponen al salir
+if os.environ.get("RBU_PRUEBA") != "1":
+    import ctypes, atexit
+    os.environ["RBU_PRUEBA"] = "1"; sys.path.insert(0, B)
+    import contra_pc as Q
+    _abiertos = []
+    def _fin():
+        for p in _abiertos:
+            try: p.kill()
+            except Exception: pass
+        time.sleep(1.5); Q.restaura()
+    atexit.register(_fin); Q.prepara()
+    _d = Q.u.CreateDesktopW("rbu_rival", None, None, 0, 0x10000000, None); Q.u.SetThreadDesktop.argtypes = [ctypes.c_void_p]; Q.u.SetThreadDesktop(_d)
+    def launch(*x, **y): p = Q.Oculto(*x, **y); _abiertos.append(p); return p
 RES=[]
 def check(ok,what): RES.append(bool(ok)); log(("BIEN  " if ok else "FALLO ")+what); return ok
 def ok_(a): return 0x08800000<=a<0x0C000000

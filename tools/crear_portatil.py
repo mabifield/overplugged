@@ -188,7 +188,7 @@ DETALLES
   «Artista - Título.mp3», porque de ahí salen el artista y el título en el juego.
 
 PASÁRSELO A OTRA PERSONA
-  Doble clic en «Preparar para compartir.bat»: crea, junto a esta carpeta, «RBU Custom Songs v1.0.zip» con solo
+  Doble clic en «Preparar para compartir.bat»: crea, junto a esta carpeta, «RBU Custom Songs v1.1.zip» con solo
   el programa. NO lleva tus canciones, ni la plantilla de tu DLC, ni lo descargado para tu tarjeta gráfica (cada
   PC descarga lo suyo). No pases la carpeta tal cual: llevaría todo eso.
   Las canciones terminadas (los zips de RELEASES) se pueden pasar aparte a quien tenga el juego.
@@ -288,6 +288,8 @@ def main():
         print("pesos de RoFormer (copia personal)…", flush=True)
         copiar_arbol(os.path.join(HERE, "modelos_sep"), os.path.join(T, "modelos_sep"))
     open(os.path.join(DEST, "LÉEME.txt"), "w", encoding="utf-8-sig", newline="\r\n").write(LEEME)
+    for f in ("LICENSE", "THIRD_PARTY.md"):                          # licencia y créditos, siempre con el programa
+        shutil.copy2(os.path.join(os.path.dirname(HERE), f), os.path.join(DEST, f))
     sys.path.insert(0, HERE)
     import importar as I
     I.PORTATIL = True; I.PARA_DECK = os.path.join(DEST, "RELEASES"); I.PLUGIN_DIR = os.path.join(DEST, "MAIN PLUGIN")

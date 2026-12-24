@@ -114,7 +114,13 @@ try:
     link(); pick(W); go(); until(lambda: md(M2 + "\\" + W) == hostW, 60, "recibida otra vez"); time.sleep(3); play(4)
     a.press("cross"); time.sleep(2)
     # 7) sustituir
-    pick(R); go(); time.sleep(2); b.press("cross"); until(lambda: md(M2 + "\\" + R) == hostR, 60, "ROSE del anfitrion"); time.sleep(3)
+    pick(R)
+    of = lambda: open(B + r"\p1\memstick\PSP\PLUGINS\rbmulti\log.txt", encoding="utf-8", errors="replace").read().count("ofrezco")
+    n0 = of(); go(); time.sleep(1)
+    for _ in range(10):                 # × no hace nada mientras pone «Comprobando la canción…»: se repite hasta que la ofrece
+        if of() > n0: break
+        a.press("cross"); time.sleep(1.5)
+    log("ofrecida", of() - n0); time.sleep(1); b.press("cross"); until(lambda: md(M2 + "\\" + R) == hostR, 60, "ROSE del anfitrion"); time.sleep(3)
     a.press("circle"); time.sleep(2); a.cmd(6); time.sleep(1); b.cmd(6)
     until(lambda: b.st()['phase'] in ('KEEP',), 15, "pregunta"); time.sleep(6)
     b.press("down"); b.press("cross"); b.press("start"); time.sleep(.4); b.press("cross"); time.sleep(1); b.shot("confirmar"); b.press("cross"); time.sleep(5)

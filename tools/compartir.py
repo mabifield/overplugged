@@ -22,7 +22,7 @@ CARPETAS_VACIAS = ["RELEASES", "Canciones", os.path.join("tools", "plantilla"), 
 CARPETAS = ["MAIN PLUGIN", os.path.join("tools", "python"), os.path.join("tools", "atracdenc"),
             os.path.join("tools", "modelos"), os.path.join("tools", "hf")]
 TOOLS_FICHEROS = re.compile(r".*\.py$|^editor\.html$|^ref_header\.at3$|^ref_preview_header\.at3$|^VERSION\.txt$", re.I)
-RAIZ_FICHEROS = re.compile(r".*\.bat$|^LÉEME\.txt$", re.I)
+RAIZ_FICHEROS = re.compile(r".*\.bat$|^LÉEME\.txt$|^LICENSE(\.txt)?$|^THIRD_PARTY\.md$", re.I)
 SALTAR = re.compile(r"(^|[\\/])(__pycache__)([\\/]|$)|\.pyc$|[\\/]direct_url\.json$", re.I)   # direct_url.json: rutas de ESTE PC
 # dentro de tools\python sobran las cabeceras de C++ de torch (solo sirven para compilar): ~rutas largas y MB
 SALTAR_PY = [os.path.join("tools", "python", "Lib", "site-packages", "torch", "include")]
@@ -104,7 +104,7 @@ def main():
     nombre_zip = (re.sub(r"\s*v[\d.]+\s*$", "", CORTO) + " v" + ver) if ver else CORTO
     destino = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(RAIZ), nombre_zip + ".zip")
     destino = os.path.abspath(destino)
-    if os.path.commonpath([destino, RAIZ]) == RAIZ:
+    if os.path.normcase(destino).startswith(os.path.normcase(RAIZ) + os.sep):
         print("ERROR: el zip no puede ir dentro de la propia carpeta portátil."); return 1
     print(f"Preparando una copia limpia de «{NOMBRE}» para compartir…\n", flush=True)
     rels = lista()

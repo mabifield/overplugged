@@ -24,7 +24,7 @@ import os, sys, re, zlib, time, shutil, zipfile, subprocess, argparse
 # ------------------------------------------------------------------------------------------ qué es «programa»
 CARPETAS_PROGRAMA = ["MAIN PLUGIN", "tools/python", "tools/atracdenc", "tools/modelos", "tools/hf"]
 TOOLS_FICHEROS = re.compile(r".*\.py$|^editor\.html$|^ref_header\.at3$|^ref_preview_header\.at3$|^VERSION\.txt$", re.I)
-RAIZ_FICHEROS = re.compile(r".*\.bat$|^LÉEME\.txt$", re.I)
+RAIZ_FICHEROS = re.compile(r".*\.bat$|^LÉEME\.txt$|^LICENSE(\.txt)?$|^THIRD_PARTY\.md$", re.I)
 SALTAR = re.compile(r"(^|/)__pycache__(/|$)|\.pyc$", re.I)
 HF_DEMUCS = "/models--adefossez--HTDemucs-6s/"
 # lo tuyo: jamás se escribe ni se borra aquí

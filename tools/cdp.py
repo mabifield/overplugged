@@ -57,7 +57,7 @@ class WS:
 class Navegador:
     def __init__(self, url, ancho=1600, alto=900, puerto=9333):
         self.dir = tempfile.mkdtemp(prefix="edgecdp_")
-        self.p = subprocess.Popen([EDGE, "--headless=new", "--disable-gpu", f"--remote-debugging-port={puerto}",
+        self.p = subprocess.Popen([EDGE, "--headless=new", "--mute-audio", "--disable-gpu", f"--remote-debugging-port={puerto}",
                                    "--autoplay-policy=no-user-gesture-required", f"--user-data-dir={self.dir}",
                                    f"--window-size={ancho},{alto}", url],
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
